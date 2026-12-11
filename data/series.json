@@ -1,9 +1,9 @@
 {
   "series": [
     {
-      "nom": "Séance 01",
+      "nom": "portrait",
       "type": "Solo",
-      "couverture": "",
+      "couverture": "/photos/IMG_1764.webp",
       "photos": []
     },
     {
