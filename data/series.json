@@ -1,0 +1,100 @@
+{
+  "series": [
+    {
+      "nom": "Séance 01",
+      "type": "Solo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Séance 02",
+      "type": "Solo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Séance 03",
+      "type": "Solo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Séance 04",
+      "type": "Solo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Séance 05",
+      "type": "Solo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Séance 06",
+      "type": "Solo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Séance 07",
+      "type": "Solo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Séance 08",
+      "type": "Solo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Duo 01",
+      "type": "Duo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Duo 02",
+      "type": "Duo",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Famille 01",
+      "type": "Famille",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Famille 02",
+      "type": "Famille",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Événement 01",
+      "type": "Événements",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Événement 02",
+      "type": "Événements",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Paysages",
+      "type": "Paysages",
+      "couverture": "",
+      "photos": []
+    },
+    {
+      "nom": "Argentique",
+      "type": "Argentique",
+      "couverture": "",
+      "photos": []
+    }
+  ]
+}
