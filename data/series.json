@@ -4,7 +4,10 @@
       "nom": "portrait",
       "type": "Solo",
       "couverture": "/photos/IMG_1764.webp",
-      "photos": []
+      "photos": [
+        "/photos/DSC04306.webp",
+        "/photos/DSC04156.webp"
+      ]
     },
     {
       "nom": "Séance 02",
