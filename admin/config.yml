@@ -1,0 +1,51 @@
+# Espace d'administration du site (Sveltia CMS)
+backend:
+  name: github
+  repo: massonroxane-png/roxane-photo
+  branch: main
+
+media_folder: photos
+public_folder: /photos
+
+# Les photos sont redimensionnées et allégées automatiquement à l'envoi
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2400
+          height: 2400
+
+collections:
+  - name: contenu
+    label: Mon site
+    files:
+      - name: series
+        label: Séries photo
+        file: data/series.json
+        fields:
+          - label: Séries (une par personne)
+            label_singular: Série
+            name: series
+            widget: list
+            summary: "{{fields.nom}} · {{fields.type}}"
+            fields:
+              - { label: Prénom ou nom de la série, name: nom, widget: string }
+              - label: Type
+                name: type
+                widget: select
+                options: [Solo, Duo, Famille, Événements, Paysages, Argentique]
+                default: Solo
+              - { label: Photo phare (l'affiche du carrousel), name: couverture, widget: image, required: false }
+              - { label: Photos de la galerie, name: photos, widget: image, multiple: true, required: false }
+
+      - name: site
+        label: À propos et liens
+        file: data/site.json
+        fields:
+          - { label: Ma photo (page À propos), name: photo_apropos, widget: image, required: false }
+          - { label: Lien Instagram, name: instagram, widget: string }
+          - { label: E-mail de contact, name: email, widget: string }
+          - { label: Lien de la galerie privée (Espace client), name: lien_galerie_client, widget: string }
