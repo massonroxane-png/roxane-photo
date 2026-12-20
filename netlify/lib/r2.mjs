@@ -138,3 +138,35 @@ export const safeName = (name) => String(name).normalize("NFKD").replace(/[\u030
 export const fullKey = (id, name) => `g/${id}/full/${name}`;
 export const previewKey = (id, name) => `g/${id}/preview/${name.replace(/\.[^.]+$/, "")}.jpg`;
 export { sha256hex };
+
+/* ---------- Portfolio et avis (deux fichiers JSON dans le stockage) ---------- */
+export async function readJSON(key, fallback) {
+  const r = await r2Request("GET", key);
+  if (r.status === 404) return structuredClone(fallback);
+  if (!r.ok) throw new Error(`Lecture de ${key} impossible (${r.status})`);
+  try { return { ...structuredClone(fallback), ...(await r.json()) }; } catch { return structuredClone(fallback); }
+}
+export async function writeJSON(key, data) {
+  const r = await r2Request("PUT", key, { body: JSON.stringify(data), headers: { "content-type": "application/json" } });
+  if (!r.ok) throw new Error(`Écriture de ${key} impossible (${r.status})`);
+}
+export const PORTFOLIO_KEY = "portfolio.json";
+export const REVIEWS_KEY = "reviews.json";
+export const readPortfolio = () => readJSON(PORTFOLIO_KEY, { initialized: false, series: {} });
+export const readReviews = () => readJSON(REVIEWS_KEY, { reviews: [] });
+
+/** Copie un fichier dans le stockage (ex. aperçu d'une galerie → photo d'un avis). */
+export async function copyObject(fromKey, toKey, cfg = r2Config()) {
+  const src = `/${cfg.bucket}/${encPath(fromKey)}`;
+  const r = await r2Request("PUT", toKey, { headers: { "x-amz-copy-source": src }, cfg });
+  if (!r.ok) throw new Error(`Copie impossible (${r.status})`);
+}
+
+/** Lien de lecture identique toute la journée (signé à minuit UTC, valable 7 jours) :
+    le navigateur et le CDN peuvent donc garder les images en cache. */
+export function stableUrl(key) {
+  const d = new Date(); d.setUTCHours(0, 0, 0, 0);
+  return presign({ key, expires: 7 * 24 * 3600, date: d });
+}
+export const SERIE_RE = /^[a-z0-9-]{1,40}$/;
+export const randId = (n = 8) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");

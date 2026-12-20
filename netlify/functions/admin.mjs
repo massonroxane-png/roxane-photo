@@ -1,7 +1,9 @@
 /* POST /api/admin — tout ce que fait la page d'administration (admin-galeries.html).
    Protégé par le mot de passe ADMIN_PASSWORD (variable d'environnement Netlify),
    envoyé dans l'en-tête « x-admin-password ».
-   Actions : setup · list · create · sign · add · update · photos · remove-photo · delete */
+   Actions galeries : setup · list · create · sign · add · update · photos · remove-photo · delete
+   Actions portfolio (pf-*) et avis (rv-*) : voir netlify/lib/site-admin.mjs */
+import { handleSite } from "../lib/site-admin.mjs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import {
   json, readIndex, writeIndex, presign, r2Request, deletePrefix, r2Ready, setupCors,
@@ -42,6 +44,7 @@ export default async (req) => {
   let b;
   try { b = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }
   try {
+    if (/^(pf|rv)-/.test(String(b.action))) return await handleSite(b);
     const index = await readIndex();
     const find = () => {
       const g = index.galleries.find((x) => x.id === b.id);

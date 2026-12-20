@@ -53,6 +53,8 @@
         }
       } catch (e) { $("#listMsg").textContent = "Attention : réglage du stockage impossible (" + e.message + ")."; }
       $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = false;
+      let tab = "galeries"; try { tab = sessionStorage.getItem("rx-admin-tab") || tab; } catch (_) {}
+      showTab(tab); if (tab !== "avis") loadReviews();
       try { sessionStorage.setItem(KEY, pwd); } catch (_) {}
     } catch (e) {
       $("#loginMsg").textContent = e.status === 401 ? "Mot de passe incorrect." : e.message;
@@ -216,6 +218,208 @@
       : `Terminé : ${total} photo${total > 1 ? "s" : ""} en ligne.`;
     loadThumbs();
   }
+
+
+  /* =====================================================================
+     ONGLETS
+     ===================================================================== */
+  const loaded = {};
+  document.querySelectorAll(".adm-tabs [data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  function showTab(tab) {
+    document.querySelectorAll(".adm-tabs [data-tab]").forEach((b) => { b.classList.toggle("is-on", b.dataset.tab === tab); b.setAttribute("aria-selected", b.dataset.tab === tab); });
+    document.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== tab; });
+    if (tab === "portfolio" && !loaded.pf) { loaded.pf = true; loadPortfolio(); }
+    if (tab === "avis") loadReviews();
+    try { sessionStorage.setItem("rx-admin-tab", tab); } catch (_) {}
+  }
+
+  // image redimensionnée dans le navigateur (photos du site : pas besoin de la pleine résolution)
+  async function resized(fileOrBlob, max, q = 0.88) {
+    const bmp = await createImageBitmap(fileOrBlob, { imageOrientation: "from-image" });
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("image illisible"))), "image/jpeg", q));
+  }
+
+  /* =====================================================================
+     PORTFOLIO
+     ===================================================================== */
+  const SERIES = (window.SITE && SITE.series) || [];
+  let pf = { initialized: false, series: {} };
+  let pfBusy = false;
+  async function loadPortfolio() {
+    $("#pfMsg").textContent = "Chargement…";
+    try { pf = await api("pf-list"); $("#pfMsg").textContent = ""; renderPortfolio(); }
+    catch (e) { $("#pfMsg").textContent = e.message; }
+  }
+  function renderPortfolio() {
+    $("#pfInit").hidden = pf.initialized; $("#pfHelp").hidden = !pf.initialized;
+    const ids = [...new Set([...SERIES.map((s) => s.id), ...Object.keys(pf.series)])];
+    $("#pfSeries").innerHTML = !pf.initialized ? "" : ids.map((id) => {
+      const label = SERIES.find((s) => s.id === id)?.label || id;
+      const list = pf.series[id] || [];
+      return `<section class="adm-serie" data-serie="${esc(id)}">
+        <h2 class="adm-h2">${esc(label)} <small>${list.length} photo${list.length > 1 ? "s" : ""}</small></h2>
+        <div class="adm-thumbs">${list.map((p, i) => `
+          <figure class="adm-thumb${i === 0 ? " is-cover" : ""}">
+            <img src="${esc(p.url)}" alt="" loading="lazy" />
+            <figcaption>
+              <button type="button" title="Photo de couverture" data-pf="cover" data-i="${i}">★</button>
+              <button type="button" title="Plus tôt" data-pf="left" data-i="${i}" ${i === 0 ? "disabled" : ""}>‹</button>
+              <button type="button" title="Plus tard" data-pf="right" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""}>›</button>
+              <button type="button" title="Retirer" data-pf="rm" data-i="${i}">×</button>
+            </figcaption>
+          </figure>`).join("")}
+          <label class="adm-drop adm-drop--mini"><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-pf-files /><strong>+ Ajouter</strong><span>glisse ou clique</span></label>
+        </div>
+      </section>`;
+    }).join("");
+  }
+  const pfSeriesEl = $("#pfSeries");
+  pfSeriesEl.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-pf]"); if (!b || pfBusy) return;
+    const serie = b.closest("[data-serie]").dataset.serie, i = +b.dataset.i;
+    const keys = (pf.series[serie] || []).map((p) => p.key);
+    try {
+      if (b.dataset.pf === "rm") {
+        if (!await confirmBox("Retirer cette photo du portfolio ?")) return;
+        pf = await api("pf-remove", { serie, key: keys[i] });
+      } else {
+        const k = keys.splice(i, 1)[0];
+        keys.splice(b.dataset.pf === "cover" ? 0 : b.dataset.pf === "left" ? i - 1 : i + 1, 0, k);
+        pf = await api("pf-order", { serie, keys });
+      }
+      renderPortfolio(); $("#pfMsg").textContent = "Enregistré. Visible sur le site d'ici une minute.";
+    } catch (err) { $("#pfMsg").textContent = err.message; }
+  });
+  pfSeriesEl.addEventListener("change", (e) => {
+    if (!e.target.matches("[data-pf-files]")) return;
+    pfUpload(e.target.closest("[data-serie]").dataset.serie, [...e.target.files]); e.target.value = "";
+  });
+  ["dragenter", "dragover"].forEach((t) => pfSeriesEl.addEventListener(t, (e) => { const d = e.target.closest(".adm-drop"); if (d) { e.preventDefault(); d.classList.add("is-over"); } }));
+  ["dragleave", "drop"].forEach((t) => pfSeriesEl.addEventListener(t, (e) => { const d = e.target.closest(".adm-drop"); if (d) { e.preventDefault(); d.classList.remove("is-over"); } }));
+  pfSeriesEl.addEventListener("drop", (e) => { const d = e.target.closest(".adm-drop"); if (d) pfUpload(d.closest("[data-serie]").dataset.serie, [...e.dataTransfer.files]); });
+
+  // dépose des images (fichiers ou blobs nommés) dans une série
+  async function pfUpload(serie, files, { init = false, quiet = false } = {}) {
+    files = files.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    if (!files.length) { if (!quiet) $("#pfMsg").textContent = "Formats acceptés : JPEG, PNG ou WebP."; return 0; }
+    pfBusy = true; let ok = 0;
+    try {
+      for (let i = 0; i < files.length; i += 10) {
+        const batch = files.slice(i, i + 10);
+        const links = await api("pf-sign", { serie, files: batch.map((f) => ({ name: f.name })) });
+        const items = [];
+        for (let j = 0; j < batch.length; j++) {
+          if (!quiet) $("#pfMsg").textContent = `Envoi : ${i + j + 1} / ${files.length}… Garde cette page ouverte.`;
+          try { await put(links[j].put, await resized(batch[j], 2400), "image/jpeg"); items.push({ key: links[j].key }); ok++; } catch (_) {}
+        }
+        if (items.length) pf = await api("pf-add", { serie, items, init });
+      }
+      if (!quiet) $("#pfMsg").textContent = ok === files.length ? `Terminé : ${ok} photo${ok > 1 ? "s" : ""} ajoutée${ok > 1 ? "s" : ""}.` : `${ok} sur ${files.length} photos envoyées, redépose les autres.`;
+    } catch (err) { $("#pfMsg").textContent = err.message; }
+    pfBusy = false; renderPortfolio(); return ok;
+  }
+
+  $("#pfImport").addEventListener("click", async () => {
+    const m = $("#pfInitMsg"); m.textContent = "Lecture des photos du site…";
+    try {
+      const manifest = await (await fetch("data/photos.json", { cache: "no-cache" })).json();
+      const ids = Object.keys(manifest).filter((k) => Array.isArray(manifest[k]));
+      const total = ids.reduce((n, k) => n + manifest[k].length, 0); let done = 0;
+      for (const id of ids) {
+        const blobs = [];
+        for (const path of manifest[id]) {
+          m.textContent = `Import : ${++done} / ${total} photos… Garde cette page ouverte.`;
+          const r = await fetch(path); if (!r.ok) continue;
+          const blob = await r.blob();
+          blobs.push(new File([blob], path.split("/").pop(), { type: blob.type || "image/jpeg" }));
+        }
+        if (blobs.length) await pfUpload(id, blobs, { quiet: true });
+      }
+      pf = await api("pf-init"); m.textContent = ""; renderPortfolio();
+      $("#pfMsg").textContent = `Import terminé (${total} photos). Ton portfolio se gère maintenant ici.`;
+    } catch (err) { m.textContent = "Import impossible : " + err.message; }
+  });
+  $("#pfEmpty").addEventListener("click", async () => {
+    if (!await confirmBox("Commencer avec un portfolio vide ? Le site n'affichera plus que les photos que tu ajouteras ici.")) return;
+    try { pf = await api("pf-init"); renderPortfolio(); } catch (err) { $("#pfInitMsg").textContent = err.message; }
+  });
+
+  /* =====================================================================
+     AVIS
+     ===================================================================== */
+  let reviews = [];
+  const fmtDay = (iso) => { try { return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); } catch (_) { return ""; } };
+  async function loadReviews() {
+    try { reviews = await api("rv-list"); renderReviews(); } catch (e) { $("#rvMsg").textContent = e.message; }
+  }
+  function badge() {
+    const n = reviews.filter((r) => r.status === "pending").length;
+    $("#rvBadge").hidden = !n; $("#rvBadge").textContent = n;
+  }
+  function renderReviews() {
+    badge();
+    $("#rvMsg").textContent = reviews.length ? "" : "Aucun avis pour l'instant.";
+    const sorted = [...reviews].sort((a, b) => (b.status === "pending") - (a.status === "pending"));
+    $("#rvList").innerHTML = sorted.map((r) => `
+      <article class="adm-review${r.status === "pending" ? " is-pending" : ""}" data-rv="${esc(r.id)}">
+        <div class="adm-review__img">${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy" />` : "<span>Sans photo</span>"}
+          <label class="adm-review__chg">Changer<input type="file" accept="image/jpeg,image/png,image/webp" hidden data-rv-file /></label></div>
+        <div class="adm-review__body">
+          <p class="adm-review__status">${r.status === "pending" ? "En attente" : "Publié"} · ${r.source === "galerie" ? `depuis la galerie « ${esc(r.gallery || "")} »` : "ajouté par toi"} · ${fmtDay(r.created)}</p>
+          <div class="adm-grid">
+            <label class="field"><span>Prénom</span><input data-f="name" value="${esc(r.name)}" maxlength="60" /></label>
+            <label class="field"><span>Séance</span><input data-f="session" value="${esc(r.session || "")}" maxlength="80" /></label>
+            <label class="field"><span>Mots-clés</span><input data-f="tags" value="${esc((r.tags || []).join(", "))}" maxlength="80" placeholder="Portrait, Studio" /></label>
+          </div>
+          <label class="field"><span>Avis</span><textarea data-f="text" rows="3" maxlength="1500">${esc(r.text)}</textarea></label>
+          <div class="adm-row">
+            ${r.status === "pending" ? `<button type="button" class="btn btn--accent btn--sm" data-act="publish">Publier</button>` : `<button type="button" class="adm-mini" data-act="unpublish">Retirer du site</button>`}
+            <button type="button" class="adm-mini" data-act="save">Enregistrer les modifications</button>
+            <button type="button" class="adm-mini adm-mini--danger" data-act="delete">Supprimer</button>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+  const fieldsOf = (card) => Object.fromEntries([...card.querySelectorAll("[data-f]")].map((i) => [i.dataset.f, i.value]));
+  $("#rvList").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const card = b.closest("[data-rv]"), id = card.dataset.rv;
+    try {
+      if (b.dataset.act === "delete") {
+        if (!await confirmBox("Supprimer définitivement cet avis ?")) return;
+        await api("rv-delete", { id }); reviews = reviews.filter((r) => r.id !== id);
+      } else {
+        const data = { id, ...fieldsOf(card) };
+        if (b.dataset.act === "publish") data.status = "published";
+        if (b.dataset.act === "unpublish") data.status = "pending";
+        const r = await api("rv-update", data); reviews = reviews.map((x) => (x.id === id ? r : x));
+      }
+      renderReviews();
+      $("#rvMsg").textContent = b.dataset.act === "publish" ? "Publié : visible sur le site d'ici une minute." : "Enregistré.";
+    } catch (err) { $("#rvMsg").textContent = err.message; }
+  });
+  $("#rvList").addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-rv-file]")) return;
+    const f = e.target.files[0], id = e.target.closest("[data-rv]").dataset.rv; if (!f) return;
+    try { $("#rvMsg").textContent = "Envoi de la photo…"; const { put: url } = await api("rv-photo", { id }); await put(url, await resized(f, 1400), "image/jpeg"); await loadReviews(); $("#rvMsg").textContent = "Photo changée."; }
+    catch (err) { $("#rvMsg").textContent = err.message; }
+  });
+  const rvForm = $("#rvForm");
+  $("#rvNew").addEventListener("click", () => { rvForm.hidden = false; rvForm.reset(); $("#rvFormMsg").textContent = ""; $("#rvName").focus(); });
+  $("#rvCancel").addEventListener("click", () => { rvForm.hidden = true; });
+  rvForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = $("#rvFile").files[0];
+    $("#rvFormMsg").textContent = "Enregistrement…";
+    try {
+      const out = await api("rv-create", { name: $("#rvName").value, session: $("#rvSession").value, tags: $("#rvTags").value, text: $("#rvText").value, withPhoto: !!f });
+      if (f && out.put) await put(out.put, await resized(f, 1400), "image/jpeg");
+      rvForm.hidden = true; await loadReviews(); $("#rvMsg").textContent = "Avis publié : visible sur le site d'ici une minute.";
+    } catch (err) { $("#rvFormMsg").textContent = err.message; }
+  });
 
   if (pwd) enter();
 })();

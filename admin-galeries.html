@@ -12,12 +12,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Open+Sans:wght@700&amp;display=swap" />
   <link rel="stylesheet" href="assets/css/style.css?v=admin1" />
-  <link rel="stylesheet" href="assets/css/admin.css?v=3" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=5" />
 </head>
 <body class="adm">
   <header class="adm-top">
     <a href="index.html" class="nav__brand">Roxane Masson</a>
-    <span class="adm-top__tag">Administration des galeries</span>
+    <span class="adm-top__tag">Administration</span>
     <a href="espace-client.html" class="adm-link">Voir l'espace client</a>
     <button type="button" class="adm-link" id="logout" hidden>Se déconnecter</button>
   </header>
@@ -34,6 +34,13 @@
     </section>
 
     <section id="app" hidden>
+      <nav class="adm-tabs" role="tablist">
+        <button type="button" role="tab" class="is-on" data-tab="galeries">Galeries</button>
+        <button type="button" role="tab" data-tab="portfolio">Portfolio</button>
+        <button type="button" role="tab" data-tab="avis">Avis <span class="adm-badge" id="rvBadge" hidden></span></button>
+      </nav>
+
+      <div data-pane="galeries">
       <div class="adm-head">
         <h1 class="adm-h1">Galeries clients</h1>
         <button type="button" class="btn btn--accent" id="newBtn">+ Nouvelle galerie</button>
@@ -57,6 +64,45 @@
 
       <p class="adm-msg" id="listMsg" role="status"></p>
       <div class="adm-list" id="list"></div>
+      </div>
+
+      <!-- ===== PORTFOLIO ===== -->
+      <div data-pane="portfolio" hidden>
+        <div class="adm-head"><h1 class="adm-h1">Portfolio</h1></div>
+        <div class="adm-card" id="pfInit" hidden>
+          <h2 class="adm-h2">Première fois ici</h2>
+          <p class="adm-note">Pour l'instant, le site affiche les photos rangées dans ses fichiers. Importe-les ici une seule fois : ensuite, tout ce que tu changes dans cet onglet s'affiche directement sur le site, sans remise en ligne.</p>
+          <div class="adm-row"><button type="button" class="btn btn--accent" id="pfImport">Importer les photos actuelles du site</button><button type="button" class="adm-mini" id="pfEmpty">Commencer avec un portfolio vide</button></div>
+          <p class="adm-msg" id="pfInitMsg" role="status"></p>
+        </div>
+        <p class="adm-note" id="pfHelp" hidden>Glisse des photos dans une série pour les ajouter. ★ = photo de couverture (la carte de la série), ‹ › pour changer l'ordre, × pour retirer. Les changements apparaissent sur le site en moins d'une minute.</p>
+        <p class="adm-msg" id="pfMsg" role="status"></p>
+        <div id="pfSeries"></div>
+      </div>
+
+      <!-- ===== AVIS ===== -->
+      <div data-pane="avis" hidden>
+        <div class="adm-head">
+          <h1 class="adm-h1">Avis</h1>
+          <button type="button" class="btn btn--accent" id="rvNew">+ Ajouter un avis</button>
+        </div>
+        <form id="rvForm" class="adm-card" hidden>
+          <h2 class="adm-h2">Nouvel avis</h2>
+          <p class="adm-note">Pour un avis reçu par message. Il est publié tout de suite.</p>
+          <div class="adm-grid">
+            <label class="field"><span>Prénom</span><input id="rvName" maxlength="60" required /></label>
+            <label class="field"><span>Séance (facultatif)</span><input id="rvSession" maxlength="80" placeholder="Séance portrait" /></label>
+            <label class="field"><span>Mots-clés (facultatif, séparés par des virgules)</span><input id="rvTags" maxlength="80" placeholder="Portrait, Studio" /></label>
+            <label class="field"><span>Photo (facultatif)</span><input type="file" id="rvFile" accept="image/jpeg,image/png,image/webp" /></label>
+          </div>
+          <label class="field"><span>Avis</span><textarea id="rvText" rows="4" maxlength="1500" required></textarea></label>
+          <div class="adm-row"><button type="submit" class="btn btn--accent">Publier l'avis</button><button type="button" class="adm-mini" id="rvCancel">Annuler</button></div>
+          <p class="adm-msg" id="rvFormMsg" role="alert"></p>
+        </form>
+        <p class="adm-note">Les avis laissés par tes clients depuis leur galerie arrivent ici « en attente » (tu reçois aussi un e-mail). Rien n'apparaît sur le site tant que tu n'as pas cliqué sur Publier.</p>
+        <p class="adm-msg" id="rvMsg" role="status"></p>
+        <div class="adm-reviews" id="rvList"></div>
+      </div>
     </section>
   </main>
 
@@ -103,6 +149,7 @@
     </div>
   </div>
 
-  <script src="assets/js/admin-galeries.js?v=4" defer></script>
+  <script src="assets/js/config.js?v=live1" defer></script>
+  <script src="assets/js/admin-galeries.js?v=5" defer></script>
 </body>
 </html>

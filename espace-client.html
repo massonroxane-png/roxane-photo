@@ -12,13 +12,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Mrs+Saint+Delafield&amp;family=Open+Sans:wght@700&amp;display=swap" />
-  <link rel="stylesheet" href="assets/css/style.css?v=exp1" />
+  <link rel="stylesheet" href="assets/css/style.css?v=live1" />
 </head>
 <body data-page="client">
 
   <!-- Rideau de transition entre les pages -->
   <div class="curtain is-in" id="curtain" aria-hidden="true"></div>
-  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
 
   <!-- Header fixe (barre classique pleine largeur) -->
   <header class="nav" id="nav">
@@ -59,8 +58,30 @@
         <p class="ec-progress" id="ecProgress" role="status"></p>
       </header>
       <div class="ec-photos" id="ecPhotos"></div>
+
+      <!-- Avis : envoyé à Roxane, qui le publie (ou non) depuis l'admin -->
+      <section class="ec-review" id="ecReview" aria-labelledby="ecRvTitle">
+        <p class="eyebrow">Ton avis</p>
+        <h2 class="ec-review__title" id="ecRvTitle">Tu as aimé ta séance&nbsp;?</h2>
+        <p class="ec-review__lead">Laisse-moi quelques mots. Je pourrai les afficher sur le site, avec la photo de ton choix.</p>
+        <form class="ec-review__form" id="ecRvForm">
+          <label class="field"><span>Ton prénom</span><input id="ecRvName" maxlength="60" required autocomplete="given-name" /></label>
+          <label class="field"><span>Ton avis</span><textarea id="ecRvText" rows="5" maxlength="1500" required placeholder="La séance, l'ambiance, les photos…"></textarea></label>
+          <div class="field"><span>La photo à afficher avec ton avis</span>
+            <div class="ec-review__pick" id="ecRvPick" role="radiogroup" aria-label="Photo à afficher avec ton avis"></div>
+          </div>
+          <label class="ec-review__consent"><input type="checkbox" id="ecRvOk" required /><span>J'accepte que mon prénom, mon avis et la photo choisie soient publiés sur le site de Roxane.</span></label>
+          <div><button type="submit" class="btn btn--accent">Envoyer mon avis</button></div>
+          <p class="ec-review__msg" id="ecRvMsg" role="status"></p>
+        </form>
+      </section>
     </section>
   </main>
+
+  <!-- Formulaire caché repéré par Netlify Forms : chaque avis envoie aussi un e-mail à Roxane -->
+  <form name="avis" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input name="prenom" /><input name="galerie" /><textarea name="avis"></textarea><input name="bot-field" />
+  </form>
 
   <!-- Fenêtre du code -->
   <div class="ec-modal" id="ecModal" hidden>
@@ -92,8 +113,8 @@
     <span class="footer__copy">© <span data-year></span> Roxane Masson — Photographe à Lyon</span>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="assets/js/config.js?v=contact2" defer></script>
-  <script src="assets/js/main.js?v=contact2" defer></script>
-  <script src="assets/js/client-space.js?v=3" defer></script>
+  <script src="assets/js/config.js?v=live1" defer></script>
+  <script src="assets/js/main.js?v=live1" defer></script>
+  <script src="assets/js/client-space.js?v=4" defer></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const CFG = (window.SITE && SITE.clientSpace) || {};
   let DEMO = CFG.demo === true;
@@ -112,7 +113,7 @@
         : "Impossible d'ouvrir la galerie pour le moment. Réessaie plus tard.";
       codeIn.select(); return;
     }
-    closeModal(); showGallery(pendingId, res);
+    closeModal(); showGallery(pendingId, { ...res, code: codeIn.value });
   });
 
   /* ---------- 3. Galerie ouverte ---------- */
@@ -123,6 +124,7 @@
     const n = data.photos.length;
     $("#ecInfo").textContent = `${n} photo${n > 1 ? "s" : ""} en pleine qualité` + (data.expires ? ` · disponible jusqu'au ${fmtDate(data.expires)}` : "");
     $("#ecProgress").textContent = "";
+    setupReview(data);
     $("#ecAll").hidden = data.allowAll === false;
     photosEl.innerHTML = data.photos.map((p, i) => `
       <figure class="ec-photo">
@@ -177,4 +179,43 @@
   });
 
   loadList();
+  /* ---------- 4. Avis ---------- */
+  const rvForm = $("#ecRvForm"), rvMsg = $("#ecRvMsg"), rvPick = $("#ecRvPick");
+  let rvPhoto = null;
+  function setupReview(data) {
+    if (!rvForm) return;
+    rvForm.hidden = false; rvForm.reset(); rvMsg.textContent = ""; rvPhoto = data.photos[0]?.name || null;
+    rvPick.innerHTML = data.photos.map((p, i) => `
+      <button type="button" role="radio" class="ec-review__opt${i === 0 ? " is-on" : ""}" aria-checked="${i === 0}" data-name="${esc(p.name)}" aria-label="Photo ${i + 1}">
+        <img src="${esc(p.preview)}" alt="" loading="lazy" />
+      </button>`).join("");
+  }
+  rvPick?.addEventListener("click", (e) => {
+    const b = e.target.closest(".ec-review__opt"); if (!b) return;
+    rvPick.querySelectorAll(".ec-review__opt").forEach((o) => { o.classList.toggle("is-on", o === b); o.setAttribute("aria-checked", o === b); });
+    rvPhoto = b.dataset.name;
+  });
+  rvForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!current) return;
+    const btn = rvForm.querySelector("[type=submit]"); btn.disabled = true; rvMsg.textContent = "Envoi…";
+    const body = { id: current.id, code: current.code, name: $("#ecRvName").value, text: $("#ecRvText").value, photo: rvPhoto, consent: $("#ecRvOk").checked };
+    try {
+      if (DEMO) await new Promise((r) => setTimeout(r, 400));
+      else {
+        const r = await fetch("/api/review", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+        const out = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(out.error || "envoi impossible");
+        // copie par e-mail à Roxane (Netlify Forms), sans bloquer si ça échoue
+        fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ "form-name": "avis", prenom: body.name, galerie: current.title, avis: body.text }).toString() }).catch(() => {});
+      }
+      rvForm.hidden = true;
+      rvMsg.textContent = "";
+      $("#ecReview").insertAdjacentHTML("beforeend", `<p class="ec-review__thanks">Merci ${esc(body.name.trim())}&nbsp;! Ton avis est bien arrivé.</p>`);
+    } catch (err) {
+      rvMsg.textContent = `Oups, ton avis n'est pas parti (${err.message}). Réessaie dans un instant.`;
+    } finally { btn.disabled = false; }
+  });
+  $("#ecBack")?.addEventListener("click", () => { $$(".ec-review__thanks").forEach((n) => n.remove()); });
 })();

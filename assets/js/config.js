@@ -33,16 +33,13 @@ window.SITE = {
   ],
 
   /* ---------------------------------------------------------------------
-     AVIS CLIENTS — ⚠️ PLACEHOLDERS : à remplacer par de VRAIS avis, avec la
-     photo de la personne (et son accord pour l'afficher).
-     photo : chemin d'une photo de sa séance · tags : 1 à 3 mots-clés
+     AVIS CLIENTS — gérés dans l'admin (onglet Avis) : les clients les laissent
+     depuis leur galerie, tu les publies d'un clic. Les deux avis ci-dessous ne
+     s'affichent QUE dans l'aperçu (sans serveur), pour voir la mise en page.
      --------------------------------------------------------------------- */
-  reviews: [
-    { name: "Prénom N.", session: "Séance portrait",   photo: "photos/portrait/cover.jpg", tags: ["Portrait", "Studio"],      text: "[Avis client à coller ici : 2 à 4 phrases sur la séance, l'ambiance et le résultat.]" },
-    { name: "Prénom N.", session: "Séance duo",        photo: "photos/duo/cover.jpg",      tags: ["Duo", "Extérieur"],        text: "[Avis client à coller ici : 2 à 4 phrases sur la séance, l'ambiance et le résultat.]" },
-    { name: "Prénom N.", session: "Séance portrait",   photo: "photos/portrait/03.jpg",    tags: ["Portrait"],                text: "[Avis client à coller ici : 2 à 4 phrases sur la séance, l'ambiance et le résultat.]" },
-    { name: "Prénom N.", session: "Séance argentique", photo: "photos/argentique/cover.jpg", tags: ["Argentique", "Pellicule"], text: "[Avis client à coller ici : 2 à 4 phrases sur la séance, l'ambiance et le résultat.]" },
-    { name: "Prénom N.", session: "Séance portrait",   photo: "photos/portrait/05.jpg",    tags: ["Portrait", "Retouche"],    text: "[Avis client à coller ici : 2 à 4 phrases sur la séance, l'ambiance et le résultat.]" },
+  reviewsPreview: [
+    { name: "Exemple", session: "Séance portrait", photo: "photos/portrait/cover.jpg", tags: ["Aperçu"], text: "Exemple d'avis, visible seulement dans l'aperçu. Sur le site, ce sont les avis que tu publies depuis l'admin qui s'affichent ici." },
+    { name: "Exemple", session: "Séance portrait", photo: "photos/portrait/03.jpg", tags: ["Aperçu"], text: "Deuxième exemple pour voir le défilement des cartes." },
   ],
 
   /* ---------------------------------------------------------------------

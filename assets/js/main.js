@@ -26,6 +26,17 @@
      data/photos.json est généré au déploiement (scripts/build-photos.mjs). */
   const PHOTOS = {}, RAW = {}; // RAW = vrai nombre de photos par série (sans les photos de démo)
   const homeDuplicates = new Set();
+  let REVIEWS = [];
+  async function loadLive() {
+    if (location.protocol === "file:") return null;
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 4000);
+      const res = await fetch("/api/site", { signal: ctrl.signal }); clearTimeout(t);
+      if (!res.ok || !(res.headers.get("content-type") || "").includes("json")) return null;
+      const data = await res.json();
+      return data && !data.error ? data : null;
+    } catch (_) { return null; }
+  }
   async function loadPhotos() {
     let manifest = {};
     if (location.protocol === "file:" && !window.PHOTOS_INLINE) {
@@ -36,11 +47,16 @@
         document.head.appendChild(script);
       });
     }
-    if (window.PHOTOS_INLINE) manifest = window.PHOTOS_INLINE;
+    // Contenu géré depuis l'admin (portfolio + avis), quand le serveur répond
+    const live = await loadLive();
+    if (live && live.portfolio) manifest = live.portfolio;
+    else if (window.PHOTOS_INLINE) manifest = window.PHOTOS_INLINE;
     else try {
       const res = await fetch("data/photos.json", { cache: "no-cache" });
       if (res.ok) manifest = await res.json();
     } catch (_) { /* ouvert sans serveur */ }
+    // Avis : ceux publiés depuis l'admin ; sans serveur (aperçu), les exemples de config.js
+    REVIEWS = live ? live.reviews || [] : (SITE.reviewsPreview || []);
 
     (manifest._home?.duplicates || []).forEach(path => homeDuplicates.add(path));
     const pool = Object.values(manifest).filter(Array.isArray).flat();
@@ -473,15 +489,20 @@
 
   // 7d. Avis : pile de cartes, la carte du dessus part vers le haut, la suivante remonte
   function initReviews() {
-    const deck = $("#tmDeck"), list = SITE.reviews || [];
-    if (!deck || !list.length) return;
+    const deck = $("#tmDeck"), list = REVIEWS;
+    if (!deck) return;
+    if (!list.length) { // aucun avis publié : la section et son lien disparaissent
+      $("#avis")?.setAttribute("hidden", "");
+      $$('a[href$="#avis"]').forEach((a) => a.setAttribute("hidden", ""));
+      return;
+    }
     const photoOf = (r) => (PHOTOS_INLINE_SRC(r.photo)) || (SITE.series[0] && SITE.series[0].cover) || EMPTY;
     deck.innerHTML = list.map((r) => `
       <article class="tm-card">
         <div class="tm-card__who">
           <figure class="tm-card__img"><img src="${esc(photoOf(r))}" alt="" loading="lazy" /></figure>
           <p class="tm-card__name">${esc(r.name)}</p>
-          <p class="tm-card__role">${esc(r.session)}</p>
+          ${r.session ? `<p class="tm-card__role">${esc(r.session)}</p>` : ""}
           <ul class="tm-card__tags">${(r.tags || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
         </div>
         <blockquote class="tm-card__quote">« ${esc(r.text)} »</blockquote>
@@ -514,6 +535,7 @@
   // Dans l'aperçu monofichier les photos sont intégrées ; sinon on garde le chemin tel quel
   function PHOTOS_INLINE_SRC(path) {
     if (!path) return "";
+    if (/^https?:/.test(path)) return path;
     if (!window.PHOTOS_INLINE) return path;
     for (const l of Object.values(PHOTOS)) for (const p of l) if (p.src.endsWith(path)) return p.src;
     return "";
@@ -641,7 +663,7 @@
   document.body.classList.add("is-locked");
   $$("[data-split]").forEach(splitWords);
   $$("[data-chars]").forEach(splitChars);
-  initCursor(); initNav(); initSmoothScroll();
+  initNav(); initSmoothScroll();
 
   const ready = loadPhotos().then(() => {
     if (PAGE === "home") { initOpening(); initRing(); initStack(); initGear(); initReviews(); initContact(); }
