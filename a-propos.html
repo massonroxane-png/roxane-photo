@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>À propos — Roxane Masson, photographe à Lyon</title>
+  <meta name="claude:search" content="Page « À propos » d'un site de photographe : grand titre rouge, portrait carré en noir et blanc, pris à l'argentique, présentation en capitales, lien vers le portfolio et Instagram, sur un fond noir avec une grande étoile rouge floue, puis un appel « Envie de ta séance ? » qui mène à la réservation. Fond noir, typographie éditoriale. Aussi : page about, présentation, bio de photographe." />
+  <meta name="description" content="Qui est Roxane Masson, photographe amateur à Lyon : son regard, sa façon de travailler, et comment réserver une séance." />
+  <meta name="theme-color" content="#0B0B0B" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Mrs+Saint+Delafield&amp;family=Open+Sans:wght@700&amp;display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css?v=mobile4" />
+</head>
+<body data-page="apropos">
+
+  <!-- Rideau de transition entre les pages -->
+  <div class="curtain is-in" id="curtain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+
+  <!-- Header fixe (barre classique pleine largeur) -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav__brand">Roxane Masson</a>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <a href="portfolio.html">Portfolio</a>
+      <a href="a-propos.html" aria-current="page">À propos</a>
+      <a href="index.html#experience">L'expérience</a>
+      <a href="index.html#avis">Avis</a>
+    </nav>
+    <a href="#" class="nav__client" data-client>Espace client</a>
+    <a href="index.html#contact" class="btn btn--accent btn--sm">Réserver</a>
+    <button class="nav__burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <!-- ========== FOND ÉTOILE (même que l'accueil) : un canvas WebGL derrière toute la page ========== -->
+    <div class="star-zone" id="starZone">
+    <canvas class="star-bg" id="starBg" aria-hidden="true"></canvas>
+
+    <!-- ========== À PROPOS ========== -->
+    <section class="about">
+      <div class="about__left">
+        <h1 class="about__title" aria-label="À propos">
+          <span class="idol-title" data-chars>À</span>
+          <span class="idol-title about__title-2" data-chars>PROPOS</span>
+        </h1>
+        <p class="about__since reveal">Photographe amateur · Lyon</p>
+        <!-- TA PHOTO : assets/img/roxane.jpg (carrée). Pour la changer, remplace ce fichier. -->
+        <figure class="about__photo reveal">
+          <img src="assets/img/roxane.jpg" alt="Portrait de Roxane Masson" onerror="this.remove()" />
+          <figcaption>Ta photo ici<br /><small>assets/img/roxane.jpg</small></figcaption>
+        </figure>
+      </div>
+
+      <div class="about__right">
+        <svg class="about__arrow reveal" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 4v26h32M30 20l10 10-10 10"/></svg>
+        <ul class="about__roles reveal">
+          <li>Portrait</li>
+          <li>Argentique</li>
+          <li>Lyon</li>
+        </ul>
+        <!-- TON TEXTE : remplace ces phrases par les tiennes -->
+        <div class="about__text reveal">
+          <p>J'ai toujours aimé observer les gens et la lumière. La photo est devenue ma façon de garder ce que je vois.</p>
+          <p>Je photographie surtout des portraits, à Lyon et ailleurs, en numérique et en argentique, avec une préférence pour le noir et blanc.</p>
+          <p>Pendant une séance, je prends le temps : je te guide, tu restes toi.</p>
+        </div>
+        <p class="about__note">Texte d'exemple, à remplacer par le tien.</p>
+        <div class="about__actions reveal">
+          <a href="portfolio.html" class="btn btn--accent magnetic">Voir mon portfolio</a>
+          <a href="#" class="about__ig" data-ig target="_blank" rel="noopener" data-cursor="Ouvrir">Instagram <span data-ig-handle></span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== APPEL À RÉSERVER (même bloc que le bas du portfolio) ========== -->
+    <section class="cta">
+      <h2 class="section__title" data-split>Envie de<br /><em>ta séance&nbsp;?</em></h2>
+      <a href="index.html#contact" class="btn btn--accent magnetic">Réserver une séance</a>
+    </section>
+    </div><!-- /star-zone -->
+  </main>
+
+  <footer class="footer">
+    <div class="footer__brand">Roxane Masson</div>
+    <nav class="footer__links" aria-label="Liens du pied de page">
+      <a href="portfolio.html">Portfolio</a><a href="a-propos.html">À propos</a><a href="index.html#experience">L'expérience</a><a href="index.html#contact">Contact</a>
+      <a href="#" data-ig target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <span class="footer__copy">© <span data-year></span> Roxane Masson — Photographe à Lyon</span>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/main.js?v=words1" defer></script>
+  <script src="assets/js/star-background.js?v=15" defer></script>
+</body>
+</html>

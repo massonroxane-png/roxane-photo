@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roxane Masson — Photographe à Lyon</title>
+  <meta name="claude:search" content="Site portfolio d'une photographe : accueil avec carrousel de séances, déroulé d'une séance, matériel photo et formulaire de réservation, plus une page galerie filtrable. Fond noir, verre dépoli façon Apple, grandes capitales. Aussi : book photo, site vitrine de photographe." />
+  <meta name="description" content="Roxane Masson, photographe à Lyon : portrait, duo, famille, paysage et argentique." />
+  <meta name="theme-color" content="#0B0B0B" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Mrs+Saint+Delafield&amp;family=Open+Sans:wght@700&amp;display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css?v=mobile4" />
+</head>
+<body data-page="home">
+  <!-- Intro (1re visite seulement) -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__name">ROXANE</div>
+    <div class="loader__sub">PHOTOGRAPHIE</div>
+  </div>
+
+  <!-- Rideau de transition entre les pages -->
+  <div class="curtain is-in" id="curtain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+
+  <!-- Header fixe (barre classique pleine largeur) -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav__brand">Roxane Masson</a>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <a href="portfolio.html">Portfolio</a>
+      <a href="a-propos.html">À propos</a>
+      <a href="index.html#experience">L'expérience</a>
+      <a href="index.html#avis">Avis</a>
+    </nav>
+    <a href="#" class="nav__client" data-client>Espace client</a>
+    <a href="index.html#contact" class="btn btn--accent btn--sm">Réserver</a>
+    <button class="nav__burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main id="top">
+    <!-- ========== OUVERTURE : photo horizontale plein écran + nom en rouge ========== -->
+    <section class="opening" id="ouverture">
+      <div class="opening__media"><img id="heroImg" alt="" /></div>
+      <div class="opening__shade" aria-hidden="true"></div>
+      <div class="opening__grain" aria-hidden="true"></div>
+      <h1 class="opening__title" aria-label="Roxane Masson, photographe"><span class="opening__word" data-chars>ROXANE</span></h1>
+      <p class="opening__sub">Photographe amateur · Lyon</p>
+      <a href="#seances" class="opening__scroll" data-cursor="Défiler"><span>Découvrir</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <!-- SÉANCES · défilement horizontal en perspective -->
+    <section class="ring-sec" id="seances" aria-label="Séances photo">
+      <div class="ring-stage">
+        <div class="ring" id="ring" role="group" aria-roledescription="carrousel" aria-label="Séries photo" aria-describedby="ringHelp">
+          <div class="ring__track" id="ringTrack"></div>
+          <svg width="0" height="0" aria-hidden="true" focusable="false">
+            <filter id="paperBend" x="-25%" y="0%" width="150%" height="100%" color-interpolation-filters="sRGB">
+              <feImage id="bendMap" preserveAspectRatio="none" result="curve" />
+              <feDisplacementMap id="bendAmount" in="SourceGraphic" in2="curve" scale="0" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </svg>
+        </div>
+        <div class="ring-sec__foot">
+          <button type="button" class="ring-arrow" id="ringPrev" aria-controls="ringTrack" aria-label="Photo précédente">
+            <svg viewBox="0 0 52 20" aria-hidden="true"><path d="M51 10H2m10-8L2 10l10 8"/></svg>
+          </button>
+          <a href="portfolio.html" class="ring-sec__link">Voir le portfolio</a>
+          <button type="button" class="ring-arrow" id="ringNext" aria-controls="ringTrack" aria-label="Photo suivante">
+            <svg viewBox="0 0 52 20" aria-hidden="true"><path d="M1 10h49M40 2l10 8-10 8"/></svg>
+          </button>
+        </div>
+        <span class="ring-help" id="ringHelp">Fais glisser les photos ou utilise les flèches du clavier. Sélectionne une photo pour ouvrir sa série.</span>
+      </div>
+    </section>
+
+    <!-- ========== L'EXPÉRIENCE (cartes empilées au scroll) ========== -->
+    <section class="experience section" id="experience">
+      <div class="section__head">
+        <p class="eyebrow reveal">L'expérience</p>
+        <h2 class="section__title" data-split>Une séance,<br /><em>trois temps.</em></h2>
+      </div>
+      <div class="proc" id="proc">
+        <div class="proc__steps">
+        <article class="proc__step">
+          <span class="tag">≈ 1h30</span>
+          <h3>Le shooting</h3>
+          <p>On se retrouve en studio ou en extérieur. On prend le temps, sans pression : je te guide pour les poses, tu restes toi.</p>
+          <figure class="proc__mimg"><img data-photo="portrait:1" alt="" /></figure>
+        </article>
+        <article class="proc__step">
+          <span class="tag">Galerie privée</span>
+          <h3>Tu choisis tes préférées</h3>
+          <p>Je t'envoie une galerie en ligne privée. Tu parcours toutes les photos et tu sélectionnes celles que tu aimes.</p>
+          <figure class="proc__mimg"><img data-photo="portrait:4" alt="" /></figure>
+        </article>
+        <article class="proc__step">
+          <span class="tag">Sous 1 semaine</span>
+          <h3>Je retouche, tu reçois</h3>
+          <p>Je retouche ta sélection, jusqu'à 100 photos, et tu les reçois en haute définition, prêtes à imprimer ou à partager.</p>
+          <figure class="proc__mimg"><img data-photo="portrait:0" alt="" /></figure>
+        </article>
+        </div>
+        <div class="proc__media"><div class="proc__frame" id="procFrame">
+          <figure class="proc__img"><img data-photo="portrait:1" alt="" /></figure>
+          <figure class="proc__img"><img data-photo="portrait:4" alt="" /></figure>
+          <figure class="proc__img"><img data-photo="portrait:0" alt="" /></figure>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ========== FOND ÉTOILE (Avis + Contact) : un seul canvas WebGL derrière les 2 sections ========== -->
+    <div class="star-zone" id="starZone">
+    <canvas class="star-bg" id="starBg" aria-hidden="true"></canvas>
+
+    <!-- ========== AVIS : pile de cartes (photo du client + son avis) ========== -->
+    <section class="tm section" id="avis">
+      <div class="tm__side">
+        <p class="eyebrow reveal">Avis</p>
+        <h2 class="section__title" data-split>Ils sont passés<br /><em>devant l'objectif.</em></h2>
+        <div class="tm__nav reveal">
+          <button class="tm__btn" id="tmPrev" aria-label="Avis précédent"><svg viewBox="0 0 52 20" aria-hidden="true"><path d="M51 10H2m10-8L2 10l10 8"/></svg></button>
+          <button class="tm__btn" id="tmNext" aria-label="Avis suivant"><svg viewBox="0 0 52 20" aria-hidden="true"><path d="M1 10h49M40 2l10 8-10 8"/></svg></button>
+        </div>
+      </div>
+      <div class="tm__deck reveal" id="tmDeck" aria-live="polite"></div>
+    </section>
+
+    <!-- ========== CONTACT ========== -->
+    <section class="contact section" id="contact">
+      <div class="contact__grid">
+        <div>
+          <p class="eyebrow reveal">Contact</p>
+          <h2 class="section__title" data-split>On fait<br /><em>ta séance&nbsp;?</em></h2>
+          <ul class="contact__links reveal">
+            <li><a href="#" data-ig target="_blank" rel="noopener" data-cursor="Ouvrir">Instagram <span data-ig-handle></span></a></li>
+            <li><a href="#" id="phoneLink" data-cursor="Appeler"><span id="phoneText"></span></a></li>
+            <li><a href="#" id="mailLink" data-cursor="Écrire"><span id="mailText"></span></a></li>
+          </ul>
+        </div>
+        <!-- Formulaire Netlify Forms -->
+        <form class="form glass reveal" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="contactForm">
+          <input type="hidden" name="form-name" value="contact" />
+          <p class="hidden"><label>Ne pas remplir : <input name="bot-field" /></label></p>
+          <label class="field"><span>Prénom &amp; nom</span><input type="text" name="nom" required autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email" /></label>
+          <label class="field"><span>Type de séance</span><select name="seance" id="seanceSelect" required></select></label>
+          <label class="field"><span>Ton projet</span><textarea name="message" rows="4" placeholder="Date souhaitée, lieu, envies…"></textarea></label>
+          <button type="submit" class="btn btn--accent magnetic">Envoyer la demande</button>
+          <p class="form__status" id="formStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+    </div><!-- /star-zone -->
+  </main>
+
+  <footer class="footer">
+    <div class="footer__brand">Roxane Masson</div>
+    <nav class="footer__links" aria-label="Liens du pied de page">
+      <a href="portfolio.html">Portfolio</a><a href="a-propos.html">À propos</a><a href="index.html#experience">L'expérience</a><a href="index.html#contact">Contact</a>
+      <a href="#" data-ig target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <span class="footer__copy">© <span data-year></span> Roxane Masson — Photographe à Lyon</span>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/main.js?v=words1" defer></script>
+  <script src="assets/js/star-background.js?v=15" defer></script>
+</body>
+</html>

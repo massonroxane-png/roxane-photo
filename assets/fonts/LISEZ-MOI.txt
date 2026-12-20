@@ -1,0 +1,12 @@
+POLICE « MISTER BONES NF » (celle du titre de The Idol)
+------------------------------------------------------
+C'est une police payante de Nick's Fonts (Nick Curtis), en vente sur MyFonts.
+Pour l'utiliser sur un site, il faut la licence « Web » (pas seulement « Desktop »).
+
+1. Acheter la licence Web sur myfonts.com (Mister Bones NF).
+2. Déposer les fichiers ici, avec ces noms exacts :
+     assets/fonts/MisterBonesNF.woff2
+     assets/fonts/MisterBonesNF.woff
+3. C'est tout : style.css les charge déjà (@font-face « Mister Bones NF »).
+
+Tant que les fichiers ne sont pas là, le site affiche Archivo Black à la place.

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration des galeries — Roxane Masson</title>
+  <meta name="claude:search" content="Page d'administration privée d'une photographe : connexion par mot de passe, création de galeries clients avec code et date d'expiration, dépôt de photos par glisser-déposer avec barre de progression. Fond noir, titres rouges. Aussi : back-office, gestion des galeries clients." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0B0B0B" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Open+Sans:wght@700&amp;display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css?v=admin1" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=2" />
+</head>
+<body class="adm">
+  <header class="adm-top">
+    <a href="index.html" class="nav__brand">Roxane Masson</a>
+    <span class="adm-top__tag">Administration des galeries</span>
+    <a href="espace-client.html" class="adm-link">Voir l'espace client</a>
+    <button type="button" class="adm-link" id="logout" hidden>Se déconnecter</button>
+  </header>
+
+  <main class="adm-main">
+    <!-- Connexion -->
+    <section id="login" class="adm-card adm-login">
+      <h1 class="adm-h1">Galeries clients</h1>
+      <form id="loginForm">
+        <label class="field"><span>Mot de passe administrateur</span><input type="password" id="pwd" required autocomplete="current-password" /></label>
+        <button type="submit" class="btn btn--accent">Entrer</button>
+        <p class="adm-msg" id="loginMsg" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="app" hidden>
+      <div class="adm-head">
+        <h1 class="adm-h1">Galeries clients</h1>
+        <button type="button" class="btn btn--accent" id="newBtn">+ Nouvelle galerie</button>
+      </div>
+
+      <!-- Création -->
+      <form id="createForm" class="adm-card" hidden>
+        <h2 class="adm-h2">Nouvelle galerie</h2>
+        <div class="adm-grid">
+          <label class="field"><span>Titre (visible par tous)</span><input id="cTitle" maxlength="120" required placeholder="Portrait Camille" /></label>
+          <label class="field"><span>Code d'accès</span>
+            <span class="adm-row"><input id="cCode" required minlength="6" maxlength="80" spellcheck="false" /><button type="button" class="adm-mini" id="cGen">Nouveau code</button></span>
+          </label>
+          <label class="field"><span>Disponible jusqu'au</span><input type="date" id="cExp" required /></label>
+        </div>
+        <p class="adm-note">Note bien le code : pour ta sécurité, il est enregistré chiffré et ne pourra plus être réaffiché (tu pourras en définir un nouveau).</p>
+        <div class="adm-row"><button type="submit" class="btn btn--accent">Créer la galerie</button><button type="button" class="adm-mini" id="cCancel">Annuler</button></div>
+        <p class="adm-msg" id="cMsg" role="alert"></p>
+      </form>
+
+      <p class="adm-msg" id="listMsg" role="status"></p>
+      <div class="adm-list" id="list"></div>
+    </section>
+  </main>
+
+  <!-- Panneau d'une galerie : dépôt de photos + réglages -->
+  <div class="adm-panel" id="panel" hidden>
+    <div class="adm-panel__box">
+      <button type="button" class="adm-panel__close" id="pClose" aria-label="Fermer">×</button>
+      <p class="eyebrow">Galerie</p>
+      <h2 class="adm-h2" id="pTitle"></h2>
+      <p class="adm-code" id="pCode" hidden></p>
+
+      <label class="adm-drop" id="drop">
+        <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple hidden />
+        <strong>Glisse tes photos ici</strong><span>ou clique pour les choisir · JPEG, PNG ou WebP, en pleine qualité</span>
+      </label>
+      <div class="adm-progress" id="prog" hidden><div class="adm-progress__bar" id="progBar"></div></div>
+      <p class="adm-msg" id="upMsg" role="status"></p>
+
+      <details class="adm-settings" id="settings">
+        <summary>Réglages de la galerie</summary>
+        <form id="editForm" class="adm-grid">
+          <label class="field"><span>Titre</span><input id="eTitle" maxlength="120" /></label>
+          <label class="field"><span>Disponible jusqu'au</span><input type="date" id="eExp" /></label>
+          <label class="field"><span>Nouveau code (laisser vide pour garder l'actuel)</span><input id="eCode" minlength="6" maxlength="80" spellcheck="false" /></label>
+          <div class="adm-row"><button type="submit" class="btn btn--accent">Enregistrer</button></div>
+          <p class="adm-msg" id="eMsg" role="status"></p>
+        </form>
+      </details>
+
+      <h3 class="adm-h3">Photos <span id="pCount"></span></h3>
+      <p class="adm-note">Clique sur ★ pour choisir l'image de garde, sur × pour retirer une photo.</p>
+      <div class="adm-thumbs" id="thumbs"></div>
+
+      <div class="adm-danger"><button type="button" class="adm-mini adm-mini--danger" id="pDelete">Supprimer toute la galerie</button></div>
+    </div>
+  </div>
+
+  <!-- Confirmation -->
+  <div class="adm-panel" id="confirm" hidden>
+    <div class="adm-panel__box adm-confirm">
+      <p id="confirmText"></p>
+      <div class="adm-row"><button type="button" class="btn btn--accent" id="confirmYes">Confirmer</button><button type="button" class="adm-mini" id="confirmNo">Annuler</button></div>
+    </div>
+  </div>
+
+  <script src="assets/js/admin-galeries.js?v=3" defer></script>
+</body>
+</html>

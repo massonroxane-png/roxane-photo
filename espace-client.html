@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace client — Roxane Masson, photographe à Lyon</title>
+  <meta name="claude:search" content="Espace client privé d'une photographe : grille de galeries avec image de garde, chaque galerie s'ouvre avec un code personnel, puis les photos se téléchargent en pleine qualité. Fond noir, grands titres rouges. Aussi : galerie client, livraison photo, client gallery." />
+  <meta name="description" content="Retrouve les photos de ta séance avec Roxane Masson et télécharge-les en pleine qualité." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0B0B0B" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Mrs+Saint+Delafield&amp;family=Open+Sans:wght@700&amp;display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css?v=mobile4" />
+</head>
+<body data-page="client">
+
+  <!-- Rideau de transition entre les pages -->
+  <div class="curtain is-in" id="curtain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+
+  <!-- Header fixe (barre classique pleine largeur) -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav__brand">Roxane Masson</a>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <a href="portfolio.html">Portfolio</a>
+      <a href="a-propos.html">À propos</a>
+      <a href="index.html#experience">L'expérience</a>
+      <a href="index.html#avis">Avis</a>
+    </nav>
+    <a href="espace-client.html" class="nav__client" data-client aria-current="page">Espace client</a>
+    <a href="index.html#contact" class="btn btn--accent btn--sm">Réserver</a>
+    <button class="nav__burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main class="gpage">
+    <!-- ========== LISTE DES GALERIES ========== -->
+    <section id="ecList">
+      <header class="pf-head">
+        <h1 class="idol-title idol-title--left" data-chars>ESPACE CLIENT</h1>
+        <p class="gpage__desc reveal">Retrouve les photos de ta séance. Choisis ta galerie et entre le code que je t'ai envoyé.</p>
+        <p class="ec-demo" id="ecDemo" hidden>Aperçu de démonstration : code <strong>demo</strong> pour toutes les galeries.</p>
+      </header>
+      <div class="pf-grid" id="ecGrid" aria-live="polite"></div>
+      <p class="ec-empty" id="ecEmpty" hidden>Aucune galerie en ligne pour le moment.</p>
+      <p class="ec-help">Code perdu ou galerie expirée ? <a href="index.html#contact">Écris-moi</a>.</p>
+    </section>
+
+    <!-- ========== GALERIE OUVERTE (après le bon code) ========== -->
+    <section class="ec-gallery" id="ecGallery" hidden>
+      <button type="button" class="ec-back" id="ecBack"><svg viewBox="0 0 52 20" aria-hidden="true"><path d="M51 10H2m10-8L2 10l10 8"/></svg> Toutes les galeries</button>
+      <header class="ec-gallery__head">
+        <h1 class="idol-title idol-title--left" id="ecTitle"></h1>
+        <div class="ec-gallery__bar">
+          <p class="ec-gallery__info" id="ecInfo"></p>
+          <button type="button" class="btn btn--accent magnetic" id="ecAll">Tout télécharger</button>
+        </div>
+        <p class="ec-progress" id="ecProgress" role="status"></p>
+      </header>
+      <div class="ec-photos" id="ecPhotos"></div>
+    </section>
+  </main>
+
+  <!-- Fenêtre du code -->
+  <div class="ec-modal" id="ecModal" hidden>
+    <form class="ec-modal__box glass" id="ecForm" autocomplete="off">
+      <button type="button" class="ec-modal__close" id="ecClose" aria-label="Fermer">×</button>
+      <p class="eyebrow">Galerie privée</p>
+      <h2 class="ec-modal__title" id="ecModalTitle"></h2>
+      <label class="field"><span>Ton code</span><input type="text" id="ecCode" name="code" required spellcheck="false" autocapitalize="off" /></label>
+      <button type="submit" class="btn btn--accent">Ouvrir la galerie</button>
+      <p class="ec-modal__msg" id="ecMsg" role="alert"></p>
+    </form>
+  </div>
+
+  <!-- Visionneuse plein écran -->
+  <div class="ec-viewer" id="ecViewer" hidden>
+    <button type="button" class="ec-viewer__close" id="ecVClose" aria-label="Fermer">×</button>
+    <button type="button" class="ec-viewer__nav ec-viewer__prev" id="ecVPrev" aria-label="Photo précédente"><svg viewBox="0 0 52 20" aria-hidden="true"><path d="M51 10H2m10-8L2 10l10 8"/></svg></button>
+    <img id="ecVImg" alt="" />
+    <button type="button" class="ec-viewer__nav ec-viewer__next" id="ecVNext" aria-label="Photo suivante"><svg viewBox="0 0 52 20" aria-hidden="true"><path d="M1 10h49M40 2l10 8-10 8"/></svg></button>
+    <div class="ec-viewer__bar"><span id="ecVCount"></span><a id="ecVDl" class="ec-dl" href="#" download>Télécharger</a></div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer__brand">Roxane Masson</div>
+    <nav class="footer__links" aria-label="Liens du pied de page">
+      <a href="portfolio.html">Portfolio</a><a href="a-propos.html">À propos</a><a href="index.html#experience">L'expérience</a><a href="index.html#contact">Contact</a>
+      <a href="#" data-ig target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <span class="footer__copy">© <span data-year></span> Roxane Masson — Photographe à Lyon</span>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/main.js?v=words1" defer></script>
+  <script src="assets/js/client-space.js?v=2" defer></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galerie — Roxane Masson, photographe à Lyon</title>
+  <meta name="claude:search" content="Site portfolio d'une photographe : accueil avec carrousel de séances, déroulé d'une séance, matériel photo et formulaire de réservation, plus une page galerie filtrable. Fond noir, verre dépoli façon Apple, grandes capitales. Aussi : book photo, site vitrine de photographe." />
+  <meta name="description" content="Les séries photo de Roxane Masson : portrait, duo, famille, paysage, argentique." />
+  <meta name="theme-color" content="#0B0B0B" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Mrs+Saint+Delafield&amp;family=Open+Sans:wght@700&amp;display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css?v=mobile4" />
+</head>
+<body data-page="galerie">
+
+  <!-- Rideau de transition entre les pages -->
+  <div class="curtain is-in" id="curtain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+
+  <!-- Header fixe (barre classique pleine largeur) -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav__brand">Roxane Masson</a>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <a href="portfolio.html" aria-current="page">Portfolio</a>
+      <a href="a-propos.html">À propos</a>
+      <a href="index.html#experience">L'expérience</a>
+      <a href="index.html#avis">Avis</a>
+    </nav>
+    <a href="#" class="nav__client" data-client>Espace client</a>
+    <a href="index.html#contact" class="btn btn--accent btn--sm">Réserver</a>
+    <button class="nav__burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main class="gpage">
+    <header class="gpage__head">
+      <p class="eyebrow reveal"><a href="portfolio.html" class="back">← Portfolio</a></p>
+      <h1 class="gpage__title" id="gTitle" data-split>Portrait</h1>
+      <p class="gpage__desc reveal" id="gDesc"></p>
+    </header>
+    <div class="filters-wrap">
+      <div class="filters glass" id="filters" role="tablist" aria-label="Choisir une série"></div>
+    </div>
+    <div class="masonry" id="masonry"></div>
+
+    <section class="cta">
+      <h2 class="section__title" data-split>Envie de<br /><em>ta séance&nbsp;?</em></h2>
+      <a href="index.html#contact" class="btn btn--accent magnetic">Réserver une séance</a>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo agrandie" hidden>
+    <button class="lightbox__close round glass" id="lbClose" aria-label="Fermer">✕</button>
+    <button class="lightbox__nav lightbox__nav--prev round glass" id="lbPrev" aria-label="Photo précédente">←</button>
+    <figure class="lightbox__figure"><img id="lbImg" alt="" /><figcaption id="lbCaption"></figcaption></figure>
+    <button class="lightbox__nav lightbox__nav--next round glass" id="lbNext" aria-label="Photo suivante">→</button>
+  </div>
+
+  <footer class="footer">
+    <div class="footer__brand">Roxane Masson</div>
+    <nav class="footer__links" aria-label="Liens du pied de page">
+      <a href="portfolio.html">Portfolio</a><a href="a-propos.html">À propos</a><a href="index.html#experience">L'expérience</a><a href="index.html#contact">Contact</a>
+      <a href="#" data-ig target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <span class="footer__copy">© <span data-year></span> Roxane Masson — Photographe à Lyon</span>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/main.js?v=words1" defer></script>
+</body>
+</html>

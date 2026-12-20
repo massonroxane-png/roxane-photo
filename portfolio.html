@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Roxane Masson, photographe à Lyon</title>
+  <meta name="claude:search" content="Site portfolio d'une photographe : accueil avec carrousel de séances, déroulé d'une séance, matériel photo et formulaire de réservation, plus une page galerie filtrable. Fond noir, verre dépoli façon Apple, grandes capitales. Aussi : book photo, site vitrine de photographe." />
+  <meta name="description" content="Le portfolio de Roxane Masson : toutes ses séries photo." />
+  <meta name="theme-color" content="#0B0B0B" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Mrs+Saint+Delafield&amp;family=Open+Sans:wght@700&amp;display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css?v=mobile4" />
+</head>
+<body data-page="portfolio">
+
+  <!-- Rideau de transition entre les pages -->
+  <div class="curtain is-in" id="curtain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+
+  <!-- Header fixe (barre classique pleine largeur) -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav__brand">Roxane Masson</a>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <a href="portfolio.html" aria-current="page">Portfolio</a>
+      <a href="a-propos.html">À propos</a>
+      <a href="index.html#experience">L'expérience</a>
+      <a href="index.html#avis">Avis</a>
+    </nav>
+    <a href="#" class="nav__client" data-client>Espace client</a>
+    <a href="index.html#contact" class="btn btn--accent btn--sm">Réserver</a>
+    <button class="nav__burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main class="gpage">
+    <header class="pf-head">
+      <h1 class="idol-title idol-title--left" data-chars>PORTFOLIO</h1>
+      <p class="gpage__desc reveal">Portrait, duo, famille, paysage et argentique. Choisis une série.</p>
+    </header>
+    <div class="pf-grid" id="pfGrid"></div>
+
+    <section class="cta">
+      <h2 class="section__title" data-split>Envie de<br /><em>ta séance&nbsp;?</em></h2>
+      <a href="index.html#contact" class="btn btn--accent magnetic">Réserver une séance</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__brand">Roxane Masson</div>
+    <nav class="footer__links" aria-label="Liens du pied de page">
+      <a href="portfolio.html">Portfolio</a><a href="a-propos.html">À propos</a><a href="index.html#experience">L'expérience</a><a href="index.html#contact">Contact</a>
+      <a href="#" data-ig target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <span class="footer__copy">© <span data-year></span> Roxane Masson — Photographe à Lyon</span>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/main.js?v=words1" defer></script>
+</body>
+</html>

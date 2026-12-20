@@ -1,0 +1,36 @@
+[build]
+  command = "node scripts/build-photos.mjs"
+  publish = "."
+
+# Fonctions serveur de l'espace client (vérification des codes, liens sécurisés vers les photos)
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Cache long pour les photos et assets (ils changent rarement)
+[[headers]]
+  for = "/photos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/data/photos.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Pages privées : pas d'indexation par les moteurs de recherche
+[[headers]]
+  for = "/admin-galeries.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/espace-client.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
