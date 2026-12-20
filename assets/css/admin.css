@@ -113,3 +113,11 @@
 @media (max-width: 600px) { .adm-home__slots { gap: 10px; } .adm-home__lbl { font-size: 12px; } }
 .adm-home__img { position: relative; }
 .adm-home__img em { position: absolute; left: 8px; top: 8px; padding: 3px 8px; background: rgb(0 0 0 / .7); font-style: normal; font-size: 11px; font-weight: 700; }
+
+/* Catégories */
+.adm-cats-head { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--faint); align-items: center; }
+.adm-cats-head .adm-h2 { margin: 0; }
+.adm-serie__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 16px; }
+.adm-serie__head .adm-h2 { margin: 0; }
+.adm-serie__head .adm-mini { min-height: 34px; padding: 0 12px; }
+.adm-mini[disabled] { opacity: .3; cursor: default; }

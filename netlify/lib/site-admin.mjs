@@ -4,7 +4,7 @@
    Avis      : reviews.json + une photo par avis dans r/<id>.jpg
    ========================================================================= */
 import {
-  json, presign, r2Request, readPortfolio, readReviews, writeJSON, PORTFOLIO_KEY, REVIEWS_KEY,
+  deletePrefix, json, presign, r2Request, readPortfolio, readReviews, writeJSON, PORTFOLIO_KEY, REVIEWS_KEY,
   stableUrl, safeName, SERIE_RE, randId,
 } from "./r2.mjs";
 
@@ -17,6 +17,7 @@ const err = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const HOME_SLOTS = ["exp1", "exp2", "exp3"];
 const pfView = (pf) => ({
   initialized: !!pf.initialized,
+  categories: Array.isArray(pf.categories) ? pf.categories : null,
   home: Object.fromEntries(HOME_SLOTS.map((s) => [s, pf.home?.[s] ? { key: pf.home[s], url: presign({ key: pf.home[s], expires: 3600 }) } : null])),
   series: Object.fromEntries(Object.entries(pf.series).map(([s, list]) => [s, list.map((p) => ({ key: p.key, url: presign({ key: p.key, expires: 3600 }) }))])),
 });
@@ -83,6 +84,36 @@ export async function handleSite(b) {
       const key = b.key ? String(b.key) : null;
       if (key && !Object.values(pf.series).some((l) => l.some((p) => p.key === key))) throw err("Photo introuvable dans le portfolio");
       pf.home = { ...(pf.home || {}), [b.slot]: key };
+      await writeJSON(PORTFOLIO_KEY, pf);
+      return json(pfView(pf));
+    }
+
+    case "pf-cats": { // liste complète des catégories (nom, sous-titre, description), dans l'ordre
+      const list = Array.isArray(b.categories) ? b.categories.slice(0, 20) : [];
+      const cats = [], seen = new Set();
+      for (const c of list) {
+        const id = String(c.id || "");
+        const label = clean(c.label, 40);
+        if (!SERIE_RE.test(id) || !label || seen.has(id)) throw err("Catégorie invalide");
+        seen.add(id);
+        cats.push({ id, label, kicker: clean(c.kicker, 50), desc: clean(c.desc, 160) });
+      }
+      if (!cats.length) throw err("Garde au moins une catégorie");
+      const pf = await readPortfolio();
+      pf.categories = cats;
+      await writeJSON(PORTFOLIO_KEY, pf);
+      return json(pfView(pf));
+    }
+
+    case "pf-cat-delete": { // supprime une catégorie ET ses photos
+      if (!SERIE_RE.test(b.serie || "")) throw err("Série invalide");
+      const pf = await readPortfolio();
+      if (!Array.isArray(pf.categories) || pf.categories.length < 2) throw err("Garde au moins une catégorie");
+      const keys = new Set((pf.series[b.serie] || []).map((p) => p.key));
+      await deletePrefix(`p/${b.serie}/`);
+      delete pf.series[b.serie];
+      pf.categories = pf.categories.filter((c) => c.id !== b.serie);
+      for (const k of Object.keys(pf.home || {})) if (keys.has(pf.home[k])) pf.home[k] = null;
       await writeJSON(PORTFOLIO_KEY, pf);
       return json(pfView(pf));
     }

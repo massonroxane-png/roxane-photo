@@ -245,7 +245,10 @@
   /* =====================================================================
      PORTFOLIO
      ===================================================================== */
-  const SERIES = (window.SITE && SITE.series) || [];
+  const DEFAULT_CATS = ((window.SITE && SITE.series) || []).map(({ id, label, kicker, desc }) => ({ id, label, kicker: kicker || "", desc: desc || "" }));
+  const cats = () => pf.categories || DEFAULT_CATS;
+  const catIds = () => [...new Set([...cats().map((c) => c.id), ...Object.keys(pf.series).filter((k) => (pf.series[k] || []).length)])];
+  const catLabel = (id) => cats().find((c) => c.id === id)?.label || id;
   let pf = { initialized: false, series: {} };
   let pfBusy = false;
   async function loadPortfolio() {
@@ -272,9 +275,9 @@
     const b = e.target.closest("[data-slot]"); if (!b) return;
     pickSlot = b.dataset.slot;
     $("#pickTitle").textContent = HOME_LABELS[pickSlot];
-    const ids = [...new Set([...SERIES.map((s) => s.id), ...Object.keys(pf.series)])].filter((id) => (pf.series[id] || []).length);
+    const ids = catIds().filter((id) => (pf.series[id] || []).length);
     $("#pickList").innerHTML = ids.map((id) => `
-      <h3 class="adm-h3">${esc(SERIES.find((s) => s.id === id)?.label || id)}</h3>
+      <h3 class="adm-h3">${esc(catLabel(id))}</h3>
       <div class="adm-thumbs">${pf.series[id].map((p) => `
         <button type="button" class="adm-pick${pf.home?.[pickSlot]?.key === p.key ? " is-on" : ""}" data-key="${esc(p.key)}"><img src="${esc(p.url)}" alt="" loading="lazy" /></button>`).join("")}</div>`).join("")
       || "<p class='adm-note'>Ajoute d'abord des photos dans ton portfolio.</p>";
@@ -291,12 +294,21 @@
   function renderPortfolio() {
     renderHome();
     $("#pfInit").hidden = pf.initialized; $("#pfHelp").hidden = !pf.initialized;
-    const ids = [...new Set([...SERIES.map((s) => s.id), ...Object.keys(pf.series)])];
+    $("#pfCatsHead").hidden = $("#pfCatsNote").hidden = !pf.initialized;
+    const ids = catIds(), n = cats().length;
     $("#pfSeries").innerHTML = !pf.initialized ? "" : ids.map((id) => {
-      const label = SERIES.find((s) => s.id === id)?.label || id;
+      const label = catLabel(id), ci = cats().findIndex((c) => c.id === id);
       const list = pf.series[id] || [];
       return `<section class="adm-serie" data-serie="${esc(id)}">
-        <h2 class="adm-h2">${esc(label)} <small>${list.length} photo${list.length > 1 ? "s" : ""}</small></h2>
+        <div class="adm-serie__head">
+          <h2 class="adm-h2">${esc(label)} <small>${list.length} photo${list.length > 1 ? "s" : ""}</small></h2>
+          ${ci < 0 ? "" : `<div class="adm-row">
+            <button type="button" class="adm-mini" data-cat="up" ${ci === 0 ? "disabled" : ""} title="Monter">↑</button>
+            <button type="button" class="adm-mini" data-cat="down" ${ci === n - 1 ? "disabled" : ""} title="Descendre">↓</button>
+            <button type="button" class="adm-mini" data-cat="edit">Modifier</button>
+            <button type="button" class="adm-mini adm-mini--danger" data-cat="delete">Supprimer</button>
+          </div>`}
+        </div>
         <div class="adm-thumbs">${list.map((p, i) => `
           <figure class="adm-thumb${i === 0 ? " is-cover" : ""}">
             <img src="${esc(p.url)}" alt="" loading="lazy" />
@@ -313,6 +325,50 @@
     }).join("");
   }
   const pfSeriesEl = $("#pfSeries");
+
+  /* ----- catégories ----- */
+  let catEdit = null; // id en cours de modification (null = nouvelle)
+  const slug = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "categorie";
+  async function saveCats(list, okMsg) {
+    pf = await api("pf-cats", { categories: list }); renderPortfolio(); $("#pfMsg").textContent = okMsg;
+  }
+  function openCatForm(id) {
+    catEdit = id; const c = id ? cats().find((x) => x.id === id) : null;
+    $("#pfCatFormTitle").textContent = c ? `Modifier « ${c.label} »` : "Nouvelle catégorie";
+    $("#pfCatLabel").value = c?.label || ""; $("#pfCatKicker").value = c?.kicker || ""; $("#pfCatDesc").value = c?.desc || ""; $("#pfCatMsg").textContent = "";
+    const f = $("#pfCatForm"); f.hidden = false; f.scrollIntoView({ block: "center" }); $("#pfCatLabel").focus();
+  }
+  $("#pfCatNew").addEventListener("click", () => openCatForm(null));
+  $("#pfCatCancel").addEventListener("click", () => { $("#pfCatForm").hidden = true; });
+  $("#pfCatForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = { label: $("#pfCatLabel").value.trim(), kicker: $("#pfCatKicker").value.trim(), desc: $("#pfCatDesc").value.trim() };
+    const list = cats().map((c) => ({ ...c }));
+    if (catEdit) Object.assign(list.find((c) => c.id === catEdit), data);
+    else {
+      let id = slug(data.label), k = 2; while (list.some((c) => c.id === id) || (pf.series[id] || []).length) id = `${slug(data.label)}-${k++}`;
+      list.push({ id, ...data });
+    }
+    try { await saveCats(list, catEdit ? "Catégorie modifiée." : `Catégorie « ${data.label} » créée : ajoute-lui des photos.`); $("#pfCatForm").hidden = true; }
+    catch (err) { $("#pfCatMsg").textContent = err.message; }
+  });
+  pfSeriesEl.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cat]"); if (!b) return;
+    const id = b.closest("[data-serie]").dataset.serie, list = cats().map((c) => ({ ...c })), i = list.findIndex((c) => c.id === id);
+    try {
+      if (b.dataset.cat === "edit") return openCatForm(id);
+      if (b.dataset.cat === "delete") {
+        const nb = (pf.series[id] || []).length;
+        if (!await confirmBox(`Supprimer la catégorie « ${list[i].label} »${nb ? ` et ses ${nb} photo${nb > 1 ? "s" : ""}` : ""} ? Cette action est irréversible.`)) return;
+        if (!pf.categories) await api("pf-cats", { categories: list }); // enregistre d'abord la liste actuelle
+        pf = await api("pf-cat-delete", { serie: id }); renderPortfolio(); $("#pfMsg").textContent = "Catégorie supprimée.";
+        return;
+      }
+      const j = b.dataset.cat === "up" ? i - 1 : i + 1;
+      [list[i], list[j]] = [list[j], list[i]];
+      await saveCats(list, "Ordre des catégories enregistré.");
+    } catch (err) { $("#pfMsg").textContent = err.message; }
+  });
   pfSeriesEl.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-pf]"); if (!b || pfBusy) return;
     const serie = b.closest("[data-serie]").dataset.serie, i = +b.dataset.i;

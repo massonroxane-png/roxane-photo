@@ -49,6 +49,8 @@
     }
     // Contenu géré depuis l'admin (portfolio + avis), quand le serveur répond
     const live = await loadLive();
+    // catégories gérées dans l'admin (sinon celles de config.js)
+    if (live && Array.isArray(live.categories) && live.categories.length) SITE.series = live.categories.map((c) => ({ ...c }));
     if (live && live.portfolio) manifest = live.portfolio;
     else if (window.PHOTOS_INLINE) manifest = window.PHOTOS_INLINE;
     else try {
@@ -66,8 +68,9 @@
       RAW[s.id] = list.length;
       // DÉMO : série vide ou maigre → complétée avec le reste du portfolio.
       // S'arrête tout seul quand chaque dossier a au moins 6 photos.
-      if (!list.length && pool.length) list = Array.from({ length: Math.min(6, pool.length) }, (_, i) => pool[(i + si * 3) % pool.length]);
-      if (list.length && list.length < 6 && pool.length) {
+      const fill = !(live && live.portfolio); // en ligne : pas de photos de démo dans une catégorie vide
+      if (fill && !list.length && pool.length) list = Array.from({ length: Math.min(6, pool.length) }, (_, i) => pool[(i + si * 3) % pool.length]);
+      if (fill && list.length && list.length < 6 && pool.length) {
         const extra = pool.filter((p) => !list.includes(p));
         list = [...list, ...Array.from({ length: 6 - list.length }, (_, i) => extra[(i + si * 2) % extra.length] || list[i % list.length])];
       }

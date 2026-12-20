@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Open+Sans:wght@700&amp;display=swap" />
   <link rel="stylesheet" href="assets/css/style.css?v=admin1" />
-  <link rel="stylesheet" href="assets/css/admin.css?v=7" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=8" />
 </head>
 <body class="adm">
   <header class="adm-top">
@@ -82,6 +82,21 @@
           <p class="adm-note">Clique sur une étape pour choisir sa photo parmi celles de ton portfolio.</p>
           <div class="adm-home__slots" id="pfHomeSlots"></div>
         </section>
+        <div class="adm-head adm-cats-head" id="pfCatsHead" hidden>
+          <h2 class="adm-h2">Catégories</h2>
+          <button type="button" class="btn btn--accent btn--sm" id="pfCatNew">+ Nouvelle catégorie</button>
+        </div>
+        <form class="adm-card" id="pfCatForm" hidden>
+          <h3 class="adm-h2" id="pfCatFormTitle">Nouvelle catégorie</h3>
+          <div class="adm-grid">
+            <label class="field"><span>Nom</span><input id="pfCatLabel" maxlength="40" required placeholder="Événements" /></label>
+            <label class="field"><span>Sous-titre (facultatif)</span><input id="pfCatKicker" maxlength="50" placeholder="Soirées · diplômes · mariages" /></label>
+          </div>
+          <label class="field"><span>Description courte (facultatif)</span><input id="pfCatDesc" maxlength="160" placeholder="Les moments forts de tes événements." /></label>
+          <div class="adm-row" style="margin-top:16px"><button type="submit" class="btn btn--accent">Enregistrer</button><button type="button" class="adm-mini" id="pfCatCancel">Annuler</button></div>
+          <p class="adm-msg" id="pfCatMsg" role="alert"></p>
+        </form>
+        <p class="adm-note" id="pfCatsNote" hidden>Les catégories apparaissent sur le site (portfolio, carrousel de l'accueil) et dans le choix « Type de séance » du formulaire de contact. Une catégorie sans photo s'affiche « Bientôt ».</p>
         <div id="pfSeries"></div>
       </div>
 
@@ -166,6 +181,6 @@
   </div>
 
   <script src="assets/js/config.js?v=live1" defer></script>
-  <script src="assets/js/admin-galeries.js?v=7" defer></script>
+  <script src="assets/js/admin-galeries.js?v=8" defer></script>
 </body>
 </html>
