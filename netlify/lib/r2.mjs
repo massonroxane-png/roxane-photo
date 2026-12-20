@@ -170,3 +170,6 @@ export function stableUrl(key) {
 }
 export const SERIE_RE = /^[a-z0-9-]{1,40}$/;
 export const randId = (n = 8) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
+
+/** Adresse publique (mise en cache par Netlify) d'une photo du site : voir functions/img.mjs */
+export const imgUrl = (key) => `/img/${key.split("/").map(encodeURIComponent).join("/")}`;

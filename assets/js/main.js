@@ -546,7 +546,7 @@
   // Dans l'aperçu monofichier les photos sont intégrées ; sinon on garde le chemin tel quel
   function PHOTOS_INLINE_SRC(path) {
     if (!path) return "";
-    if (/^https?:/.test(path)) return path;
+    if (/^(https?:|\/img\/)/.test(path)) return path;
     if (!window.PHOTOS_INLINE) return path;
     for (const l of Object.values(PHOTOS)) for (const p of l) if (p.src.endsWith(path)) return p.src;
     return "";

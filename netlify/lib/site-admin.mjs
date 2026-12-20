@@ -5,7 +5,7 @@
    ========================================================================= */
 import {
   deletePrefix, json, presign, r2Request, readPortfolio, readReviews, writeJSON, PORTFOLIO_KEY, REVIEWS_KEY,
-  stableUrl, safeName, SERIE_RE, randId,
+  imgUrl, safeName, SERIE_RE, randId,
 } from "./r2.mjs";
 
 const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -18,12 +18,12 @@ const HOME_SLOTS = ["hero", "exp1", "exp2", "exp3"];
 const pfView = (pf) => ({
   initialized: !!pf.initialized,
   categories: Array.isArray(pf.categories) ? pf.categories : null,
-  home: Object.fromEntries(HOME_SLOTS.map((s) => [s, pf.home?.[s] ? { key: pf.home[s], url: presign({ key: pf.home[s], expires: 3600 }) } : null])),
-  series: Object.fromEntries(Object.entries(pf.series).map(([s, list]) => [s, list.map((p) => ({ key: p.key, url: presign({ key: p.key, expires: 3600 }) }))])),
+  home: Object.fromEntries(HOME_SLOTS.map((s) => [s, pf.home?.[s] ? { key: pf.home[s], url: imgUrl(pf.home[s]) } : null])),
+  series: Object.fromEntries(Object.entries(pf.series).map(([s, list]) => [s, list.map((p) => ({ key: p.key, url: imgUrl(p.key) }))])),
 });
 export const reviewView = (r, admin = false) => ({
   id: r.id, name: r.name, session: r.session, text: r.text, tags: r.tags || [],
-  photo: r.photo ? (admin ? presign({ key: r.photo, expires: 3600 }) : stableUrl(r.photo)) : null,
+  photo: r.photo ? imgUrl(r.photo) : null,
   ...(admin ? { status: r.status, created: r.created, source: r.source, gallery: r.galleryTitle || null } : {}),
 });
 
@@ -156,8 +156,10 @@ export async function handleSite(b) {
       const data = await readReviews();
       const r = data.reviews.find((x) => x.id === b.id);
       if (!r) throw err("Avis introuvable", 404);
-      r.photo = `r/${r.id}.jpg`;
+      const old = r.photo;
+      r.photo = `r/${r.id}-${randId(6)}.jpg`; // nouvelle clé : l'ancienne copie en cache n'est plus utilisée
       await writeJSON(REVIEWS_KEY, data);
+      if (old) await r2Request("DELETE", old).then((x) => x.arrayBuffer()).catch(() => {});
       return json({ put: presign({ method: "PUT", key: r.photo, expires: 3600 }) });
     }
 

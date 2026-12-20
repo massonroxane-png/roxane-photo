@@ -2,8 +2,8 @@
    - portfolio : photos de chaque série (null tant que le portfolio n'a pas été importé dans l'admin,
      le site garde alors les photos du dossier /photos)
    - reviews : avis publiés, avec leur photo
-   Les liens d'images restent les mêmes toute la journée, et la réponse est gardée 1 min par le CDN. */
-import { readPortfolio, readReviews, stableUrl, r2Ready } from "../lib/r2.mjs";
+   Les liens d'images restent les mêmes toute la journée, et la réponse est gardée 5 min par le CDN (moins de lectures chez Backblaze). */
+import { readPortfolio, readReviews, imgUrl, r2Ready } from "../lib/r2.mjs";
 import { reviewView } from "../lib/site-admin.mjs";
 
 const send = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -11,7 +11,7 @@ const send = (data, status = 200) => new Response(JSON.stringify(data), {
   headers: {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "public, max-age=0, must-revalidate",
-    "netlify-cdn-cache-control": status === 200 ? "public, max-age=60, stale-while-revalidate=120" : "no-store",
+    "netlify-cdn-cache-control": status === 200 ? "public, durable, max-age=300, stale-while-revalidate=600" : "no-store",
   },
 });
 
@@ -22,10 +22,10 @@ export default async (req) => {
     const [pf, rv] = await Promise.all([readPortfolio(), readReviews()]);
     return send({
       portfolio: pf.initialized
-        ? Object.fromEntries(Object.entries(pf.series).map(([s, list]) => [s, list.map((p) => stableUrl(p.key))]))
+        ? Object.fromEntries(Object.entries(pf.series).map(([s, list]) => [s, list.map((p) => imgUrl(p.key))]))
         : null,
       categories: pf.initialized && Array.isArray(pf.categories) ? pf.categories : null,
-      home: Object.fromEntries(Object.entries(pf.home || {}).filter(([, k]) => k).map(([slot, k]) => [slot, stableUrl(k)])),
+      home: Object.fromEntries(Object.entries(pf.home || {}).filter(([, k]) => k).map(([slot, k]) => [slot, imgUrl(k)])),
       reviews: rv.reviews.filter((r) => r.status === "published").map((r) => reviewView(r)),
     });
   } catch (e) {

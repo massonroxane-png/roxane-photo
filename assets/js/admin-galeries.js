@@ -288,7 +288,7 @@
     $("#picker").hidden = false;
   });
   async function setHome(key) {
-    try { pf = await api("pf-home", { slot: pickSlot, key }); $("#picker").hidden = true; renderPortfolio(); $("#pfMsg").textContent = "Photo de l'accueil changée. Visible sur le site d'ici une minute."; }
+    try { pf = await api("pf-home", { slot: pickSlot, key }); $("#picker").hidden = true; renderPortfolio(); $("#pfMsg").textContent = "Photo de l'accueil changée. Visible sur le site d'ici 5 minutes."; }
     catch (err) { $("#pfMsg").textContent = err.message; $("#picker").hidden = true; }
   }
   $("#pickList").addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (b) setHome(b.dataset.key); });
@@ -298,7 +298,7 @@
     $("#pickMsg").textContent = "Envoi de la photo…";
     try {
       const { key, put: url } = await api("pf-home-sign");
-      await put(url, await resized(f, pickSlot === "hero" ? 2800 : 2000, 0.88), "image/jpeg");
+      await put(url, await resized(f, pickSlot === "hero" ? 2400 : 1800, 0.85), "image/jpeg");
       await setHome(key);
     } catch (err) { $("#pickMsg").textContent = err.message; }
   });
@@ -395,7 +395,7 @@
         keys.splice(b.dataset.pf === "cover" ? 0 : b.dataset.pf === "left" ? i - 1 : i + 1, 0, k);
         pf = await api("pf-order", { serie, keys });
       }
-      renderPortfolio(); $("#pfMsg").textContent = "Enregistré. Visible sur le site d'ici une minute.";
+      renderPortfolio(); $("#pfMsg").textContent = "Enregistré. Visible sur le site d'ici 5 minutes.";
     } catch (err) { $("#pfMsg").textContent = err.message; }
   });
   pfSeriesEl.addEventListener("change", (e) => {
@@ -418,7 +418,7 @@
         const items = [];
         for (let j = 0; j < batch.length; j++) {
           if (!quiet) $("#pfMsg").textContent = `Envoi : ${i + j + 1} / ${files.length}… Garde cette page ouverte.`;
-          try { await put(links[j].put, await resized(batch[j], 2400), "image/jpeg"); items.push({ key: links[j].key }); ok++; } catch (_) {}
+          try { await put(links[j].put, await resized(batch[j], 2000, 0.85), "image/jpeg"); items.push({ key: links[j].key }); ok++; } catch (_) {}
         }
         if (items.length) pf = await api("pf-add", { serie, items, init });
       }
@@ -503,7 +503,7 @@
         const r = await api("rv-update", data); reviews = reviews.map((x) => (x.id === id ? r : x));
       }
       renderReviews();
-      $("#rvMsg").textContent = b.dataset.act === "publish" ? "Publié : visible sur le site d'ici une minute." : "Enregistré.";
+      $("#rvMsg").textContent = b.dataset.act === "publish" ? "Publié : visible sur le site d'ici 5 minutes." : "Enregistré.";
     } catch (err) { $("#rvMsg").textContent = err.message; }
   });
   $("#rvList").addEventListener("change", async (e) => {
@@ -522,7 +522,7 @@
     try {
       const out = await api("rv-create", { name: $("#rvName").value, session: $("#rvSession").value, tags: $("#rvTags").value, text: $("#rvText").value, withPhoto: !!f });
       if (f && out.put) await put(out.put, await resized(f, 1400), "image/jpeg");
-      rvForm.hidden = true; await loadReviews(); $("#rvMsg").textContent = "Avis publié : visible sur le site d'ici une minute.";
+      rvForm.hidden = true; await loadReviews(); $("#rvMsg").textContent = "Avis publié : visible sur le site d'ici 5 minutes.";
     } catch (err) { $("#rvFormMsg").textContent = err.message; }
   });
 
