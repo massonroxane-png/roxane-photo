@@ -34,7 +34,13 @@
       const res = await fetch("/api/site", { signal: ctrl.signal }); clearTimeout(t);
       if (!res.ok || !(res.headers.get("content-type") || "").includes("json")) return null;
       const data = await res.json();
-      return data && !data.error ? data : null;
+      if (!data || data.error) return null;
+      // une ancienne réponse en cache peut encore pointer vers Backblaze : on passe par /img
+      const fix = (u) => (typeof u === "string" ? u.replace(/^https:\/\/s3\.[^/]+\.backblazeb2\.com\/[^/]+\/((?:p|h|r)\/[^?]+)\?.*$/, "/img/$1") : u);
+      if (data.portfolio) for (const k in data.portfolio) data.portfolio[k] = (data.portfolio[k] || []).map(fix);
+      if (data.home) for (const k in data.home) data.home[k] = fix(data.home[k]);
+      (data.reviews || []).forEach((r) => { r.photo = fix(r.photo); });
+      return data;
     } catch (_) { return null; }
   }
   async function loadPhotos() {

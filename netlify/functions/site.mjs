@@ -30,7 +30,11 @@ export default async (req) => {
     });
   } catch (e) {
     console.error(e);
-    return send({ error: "Erreur du stockage" }, 502);
+    // 200 « vide » et jamais mis en cache : le site se rabat sur ses photos d'origine,
+    // et Netlify ne ressert pas une ancienne réponse (il le fait sur une erreur 5xx).
+    return new Response(JSON.stringify({ portfolio: null, reviews: [], error: "storage" }), {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "netlify-cdn-cache-control": "no-store" },
+    });
   }
 };
 
