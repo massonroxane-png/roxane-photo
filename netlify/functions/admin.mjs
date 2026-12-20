@@ -4,6 +4,7 @@
    Actions galeries : setup · list · create · sign · add · update · photos · remove-photo · delete
    Actions portfolio (pf-*) et avis (rv-*) : voir netlify/lib/site-admin.mjs */
 import { handleSite } from "../lib/site-admin.mjs";
+import { HD_LINK_RE } from "../lib/r2.mjs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import {
   json, readIndex, writeIndex, presign, r2Request, deletePrefix, r2Ready, setupCors,
@@ -31,7 +32,7 @@ function checkPassword(req) {
 
 const publicView = (g) => ({
   id: g.id, title: g.title, expires: g.expires || null, created: g.created, cover: g.cover || null,
-  allowAll: g.allowAll !== false, expired: isExpired(g), count: g.photos.length,
+  allowAll: g.allowAll !== false, hdLink: g.hdLink || null, expired: isExpired(g), count: g.photos.length,
   size: g.photos.reduce((s, p) => s + (p.size || 0), 0),
   coverUrl: g.photos.length ? presign({ key: previewKey(g.id, (g.photos.find((p) => p.name === g.cover) || g.photos[0]).name), expires: 3600 }) : null,
 });
@@ -70,7 +71,7 @@ export default async (req) => {
         if (b.expires && !DATE_RE.test(b.expires)) return json({ error: "Date d'expiration invalide" }, 400);
         let id; do { id = `${slug(title)}-${rand(4)}`; } while (index.galleries.some((x) => x.id === id));
         const salt = randomBytes(16).toString("hex");
-        const g = { id, title, salt, codeHash: hashCode(code, salt), expires: b.expires || null, allowAll: b.allowAll !== false, created: new Date().toISOString(), cover: null, photos: [] };
+        const g = { id, title, salt, codeHash: hashCode(code, salt), expires: b.expires || null, allowAll: b.allowAll !== false, hdLink: HD_LINK_RE.test(String(b.hdLink || "").trim()) ? String(b.hdLink).trim() : null, created: new Date().toISOString(), cover: null, photos: [] };
         index.galleries.unshift(g);
         await writeIndex(index);
         return json(publicView(g));
@@ -110,6 +111,11 @@ export default async (req) => {
           g.expires = b.expires || null;
         }
         if (typeof b.allowAll === "boolean") g.allowAll = b.allowAll;
+        if (b.hdLink !== undefined) {
+          const l = String(b.hdLink || "").trim();
+          if (l && !HD_LINK_RE.test(l)) return json({ error: "Le lien HD doit commencer par https://" }, 400);
+          g.hdLink = l || null;
+        }
         if (b.code) {
           const code = String(b.code).trim();
           if (code.length < 6) return json({ error: "Le code doit faire au moins 6 caractères" }, 400);

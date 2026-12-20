@@ -173,3 +173,16 @@ export const randId = (n = 8) => [...crypto.getRandomValues(new Uint8Array(n))].
 
 /** Adresse publique (mise en cache par Netlify) d'une photo du site : voir functions/img.mjs */
 export const imgUrl = (key) => `/img/${key.split("/").map(encodeURIComponent).join("/")}`;
+
+/* ---------- Photos des galeries servies via le cache Netlify (functions/gimg.mjs) ----------
+   Chaque adresse porte une signature propre À CETTE PHOTO : la connaître ne donne accès
+   à aucune autre. Les clients d'une même galerie partagent donc la copie en cache,
+   et Backblaze n'est lu qu'une fois par photo. */
+export const galleryFileToken = (gid, file, cfg = r2Config()) =>
+  createHmac("sha256", cfg.secret).update(`gimg:${gid}/${file}`).digest("base64url").slice(0, 22);
+export const previewFile = (name) => previewKey("x", name).split("/").pop();
+export const gimgUrl = (gid, name) => {
+  const file = previewFile(name);
+  return `/gimg/${gid}/${galleryFileToken(gid, file)}/${encodeURIComponent(file)}`;
+};
+export const HD_LINK_RE = /^https:\/\/[^\s"'<>]{4,500}$/;

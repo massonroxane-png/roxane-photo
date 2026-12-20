@@ -837,3 +837,4 @@ body[data-page="apropos"] .star-zone .btn--accent:hover, body[data-page="apropos
   .rcard.is-current .rcard__lab { visibility: visible; opacity: 1; transition: opacity .3s ease-out; }
   .ring.is-dragging .rcard__lab { opacity: 0; }
 }
+#ecHd[hidden] { display: none !important; }

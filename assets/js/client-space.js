@@ -125,7 +125,11 @@
     $("#ecInfo").textContent = `${n} photo${n > 1 ? "s" : ""} en pleine qualité` + (data.expires ? ` · disponible jusqu'au ${fmtDate(data.expires)}` : "");
     $("#ecProgress").textContent = "";
     setupReview(data);
+    // Lien HD (Drive, SwissTransfer…) : les originaux se téléchargent là-bas ; sur le site, la version web
+    const hd = data.hdLink || null;
+    $("#ecHd").hidden = !hd; if (hd) $("#ecHd").href = hd;
     $("#ecAll").hidden = data.allowAll === false;
+    data.photos.forEach((p) => { if (hd) p.full = p.preview; });
     photosEl.innerHTML = data.photos.map((p, i) => `
       <figure class="ec-photo">
         <button type="button" class="ec-photo__open" data-i="${i}" data-cursor="Voir"><img src="${esc(p.preview)}" alt="Photo ${i + 1}" loading="lazy" /></button>

@@ -96,7 +96,7 @@
     const code = $("#cCode").value.trim();
     $("#cMsg").textContent = "Création…";
     try {
-      const g = await api("create", { title: $("#cTitle").value, code, expires: $("#cExp").value, allowAll: $("#cAll").checked });
+      const g = await api("create", { title: $("#cTitle").value, code, expires: $("#cExp").value, allowAll: $("#cAll").checked, hdLink: $("#cHd").value.trim() });
       cForm.hidden = true; await refresh(); openPanel(g.id, code);
     } catch (err) { $("#cMsg").textContent = err.message; }
   });
@@ -112,7 +112,7 @@
       pc.innerHTML = `Code à envoyer à ton client : <strong>${esc(newCode)}</strong> <button type="button" class="adm-mini" id="copyCode">Copier</button>`;
       $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText(newCode); $("#copyCode").textContent = "Copié"; } catch (_) { $("#copyCode").textContent = "Sélectionne le code"; } };
     } else pc.hidden = true;
-    $("#eTitle").value = cur.title; $("#eExp").value = cur.expires || ""; $("#eAll").checked = cur.allowAll !== false; $("#eCode").value = ""; $("#eMsg").textContent = "";
+    $("#eTitle").value = cur.title; $("#eExp").value = cur.expires || ""; $("#eAll").checked = cur.allowAll !== false; $("#eHd").value = cur.hdLink || ""; $("#eCode").value = ""; $("#eMsg").textContent = "";
     $("#upMsg").textContent = ""; $("#prog").hidden = true;
     $("#panel").hidden = false;
     loadThumbs();
@@ -142,7 +142,7 @@
 
   $("#editForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const data = { id: cur.id, title: $("#eTitle").value, expires: $("#eExp").value, allowAll: $("#eAll").checked };
+    const data = { id: cur.id, title: $("#eTitle").value, expires: $("#eExp").value, allowAll: $("#eAll").checked, hdLink: $("#eHd").value.trim() };
     const code = $("#eCode").value.trim(); if (code) data.code = code;
     try {
       cur = { ...cur, ...(await api("update", data)) };
@@ -167,13 +167,13 @@
   $("#files").addEventListener("change", (e) => { upload([...e.target.files]); e.target.value = ""; });
   addEventListener("beforeunload", (e) => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
 
-  // aperçu léger (2000 px de côté max) fabriqué dans le navigateur
+  // aperçu léger (1400 px de côté max) fabriqué dans le navigateur
   async function makePreview(file) {
     const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
-    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("aperçu"))), "image/jpeg", 0.82));
+    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("aperçu"))), "image/jpeg", 0.8));
   }
   async function put(url, blob, type) {
     const r = await fetch(url, { method: "PUT", body: blob, headers: { "content-type": type } });
@@ -201,7 +201,8 @@
           const j = next++, f = batch[j], l = links[j];
           try {
             const prev = await makePreview(f);
-            await put(l.full, f, f.type);
+            // avec un lien HD, les originaux sont sur Drive/SwissTransfer : on n'envoie que la version web (bien plus rapide)
+            if (!cur.hdLink) await put(l.full, f, f.type);
             await put(l.preview, prev, "image/jpeg");
             ok.push({ name: l.name, size: f.size });
           } catch (e) { failed.push(f.name); }

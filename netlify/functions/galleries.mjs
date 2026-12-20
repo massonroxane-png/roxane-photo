@@ -1,5 +1,6 @@
 /* GET /api/galleries — liste publique : titres, images de garde, nombre de photos, date de fin.
    Ne renvoie jamais les codes ni les photos elles-mêmes. */
+import { gimgUrl } from "../lib/r2.mjs";
 import { json, readIndex, isExpired, presign, previewKey, r2Ready } from "../lib/r2.mjs";
 
 export default async (req) => {
@@ -13,7 +14,7 @@ export default async (req) => {
         const cover = g.photos.find((p) => p.name === g.cover) || g.photos[0];
         return {
           id: g.id, title: g.title, count: g.photos.length, expires: g.expires || null,
-          cover: presign({ key: previewKey(g.id, cover.name), expires: 6 * 3600 }),
+          cover: gimgUrl(g.id, cover.name),
         };
       });
     return json(list);

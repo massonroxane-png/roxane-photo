@@ -1,6 +1,7 @@
 /* POST /api/unlock { id, code } — vérifie le code d'une galerie côté serveur.
    Bon code  → liens temporaires (2 h) vers les aperçus et les fichiers en pleine qualité.
    401 = mauvais code · 404 = galerie inconnue · 410 = expirée · 429 = trop d'essais */
+import { gimgUrl } from "../lib/r2.mjs";
 import { timingSafeEqual } from "node:crypto";
 import { json, readIndex, isExpired, presign, previewKey, fullKey, hashCode, r2Ready } from "../lib/r2.mjs";
 
@@ -38,10 +39,10 @@ export default async (req, context) => {
     tries.delete(ip);
     const TTL = 2 * 3600;
     return json({
-      title: g.title, expires: g.expires || null, allowAll: g.allowAll !== false,
+      title: g.title, expires: g.expires || null, allowAll: g.allowAll !== false, hdLink: g.hdLink || null,
       photos: g.photos.map((p) => ({
         name: p.name,
-        preview: presign({ key: previewKey(g.id, p.name), expires: TTL }),
+        preview: gimgUrl(g.id, p.name), // via le cache Netlify (voir gimg.mjs)
         full: presign({ key: fullKey(g.id, p.name), expires: TTL,
           query: { "response-content-disposition": `attachment; filename="${p.name}"` } }),
       })),

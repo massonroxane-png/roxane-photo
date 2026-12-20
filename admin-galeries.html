@@ -56,6 +56,8 @@
           </label>
           <label class="field"><span>Disponible jusqu'au</span><input type="date" id="cExp" required /></label>
         </div>
+        <label class="field" style="margin-top:16px"><span>Lien HD (facultatif) : Google Drive, SwissTransfer…</span><input id="cHd" type="url" inputmode="url" placeholder="https://drive.google.com/…" maxlength="500" /></label>
+        <p class="adm-note" style="margin:6px 0 0">Conseillé pour les grosses galeries : tes clients voient leurs photos ici, et le bouton « Télécharger en HD » ouvre ce lien. Les téléchargements ne passent alors plus par ton stockage.</p>
         <label class="adm-check"><input type="checkbox" id="cAll" checked /><span>Autoriser le bouton « Tout télécharger »<small>Décoche pour les grosses galeries partagées (ex. remise de diplômes) : chacun télécharge alors ses photos une par une.</small></span></label>
         <p class="adm-note">Note bien le code : pour ta sécurité, il est enregistré chiffré et ne pourra plus être réaffiché (tu pourras en définir un nouveau).</p>
         <div class="adm-row"><button type="submit" class="btn btn--accent">Créer la galerie</button><button type="button" class="adm-mini" id="cCancel">Annuler</button></div>
@@ -147,6 +149,7 @@
           <label class="field"><span>Titre</span><input id="eTitle" maxlength="120" /></label>
           <label class="field"><span>Disponible jusqu'au</span><input type="date" id="eExp" /></label>
           <label class="field"><span>Nouveau code (laisser vide pour garder l'actuel)</span><input id="eCode" minlength="6" maxlength="80" spellcheck="false" /></label>
+          <label class="field"><span>Lien HD (Google Drive, SwissTransfer…), vide = aucun</span><input id="eHd" type="url" inputmode="url" placeholder="https://drive.google.com/…" maxlength="500" /></label>
           <label class="adm-check"><input type="checkbox" id="eAll" /><span>Autoriser le bouton « Tout télécharger »</span></label>
           <div class="adm-row"><button type="submit" class="btn btn--accent">Enregistrer</button></div>
           <p class="adm-msg" id="eMsg" role="status"></p>
@@ -186,6 +189,6 @@
   </div>
 
   <script src="assets/js/config.js?v=live1" defer></script>
-  <script src="assets/js/admin-galeries.js?v=10" defer></script>
+  <script src="assets/js/admin-galeries.js?v=11" defer></script>
 </body>
 </html>
