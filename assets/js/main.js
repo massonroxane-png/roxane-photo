@@ -211,7 +211,7 @@
   function initOpening() {
     const sec = $(".opening"); if (!sec || !SITE.hero) return;
     const img = $("#heroImg"), title = $(".opening__title");
-    img.src = SITE.hero.image; img.alt = SITE.hero.alt || ""; img.style.objectPosition = SITE.hero.focus || "50% 50%";
+    img.src = HOME.hero || SITE.hero.image; img.alt = SITE.hero.alt || ""; img.style.objectPosition = HOME.hero ? "50% 50%" : (SITE.hero.focus || "50% 50%");
     const update = () => {
       const y = Math.min(scrollY, innerHeight);
       $(".opening__media").style.transform = `translateY(${y * 0.35}px)`;
@@ -279,7 +279,7 @@
       return {x: x + height * .018 * scale, y, scale};
     }
     function draw() {
-      const curved = Math.abs(bend) > .003;
+      const curved = !isTouch && Math.abs(bend) > .003; // effet papier : trop lourd pour un téléphone
       root.classList.toggle("is-bending", curved);
       if (curved) amount.setAttribute("scale", (bend * width * .19).toFixed(2));
       const half = width / (2 * pitch);
@@ -290,6 +290,7 @@
         const l = edge(d - half), r = edge(d + half);
         link.hidden = r.x < -width * .3 || l.x > rootWidth + width * .3;
         link.tabIndex = i === current ? 0 : -1;
+        link.classList.toggle("is-current", i === current);
         if (link.hidden) return;
         if (!img.hasAttribute("src")) img.src = src;
         const ratio = l.scale / r.scale;
@@ -319,6 +320,7 @@
       if (!raf) raf = requestAnimationFrame(animate);
     }
     function syncScroll() {
+      if (isTouch) return; // téléphone : le défilement de la page ne fait plus glisser les photos
       // Défilement normal de la page, sans bloquer la molette ni le tactile.
       // La section n'est plus « épinglée » : on descend tout de suite. Pendant qu'elle
       // traverse l'écran, le défilement fait juste avancer les photos de quelques crans.
@@ -335,11 +337,13 @@
       navHeight = $("#nav").offsetHeight;
       const h = stage.clientHeight;
       const narrow = rootWidth / h < 1;
+      const phone = rootWidth <= 600;
       height = Math.round(Math.min(h * .83, rootWidth * 1.36));
       width = Math.round(Math.min(height * 2 / 3, rootWidth * .75)); // photos au format 2:3
-      pitch = width * (narrow ? 1.14 : 1.21);
+      if (phone) { width = Math.round(Math.min(rootWidth * .64, h * .8 * 2 / 3)); height = Math.round(width * 1.5); }
+      pitch = width * (phone ? 1.1 : narrow ? 1.14 : 1.21);
       perspective = Math.min(.68, pitch / rootWidth * 1.95);
-      origin = rootWidth * (narrow ? .465 : .282);
+      origin = phone ? rootWidth / 2 : rootWidth * (narrow ? .465 : .282); // téléphone : photo courante au centre
       top = (h * .89 - height) / 2;
       travel = Math.round(steps * h * (narrow ? .18 : .235));
       section.style.setProperty("--travel", "0px"); // pas de hauteur ajoutée : pas de blocage au scroll
@@ -393,8 +397,11 @@
     });
     function release(e) {
       if (!drag || e.pointerId !== drag.id) return;
+      // Sur écran tactile, la photo touchée perd sa « capture » quand le carrousel la reprend :
+      // cet événement remonte jusqu'ici mais ne signifie pas la fin du geste.
+      if (e.type === "lostpointercapture" && e.target !== root) return;
       if (suppressClick) {
-        const coast = reduceMotion || e.type !== "pointerup" || e.timeStamp - drag.time > 90 ? 0 : clamp(drag.v * 180, -3, 3);
+        const coast = reduceMotion || e.type !== "pointerup" || e.timeStamp - drag.time > 120 ? 0 : clamp(drag.v * (isTouch ? 240 : 180), -3, 3);
         seek(Math.round(target + coast));
       }
       root.classList.remove("is-dragging");

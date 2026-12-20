@@ -256,16 +256,18 @@
     try { pf = await api("pf-list"); $("#pfMsg").textContent = ""; renderPortfolio(); }
     catch (e) { $("#pfMsg").textContent = e.message; }
   }
-  const HOME_LABELS = { exp1: "Le shooting", exp2: "Tu choisis tes préférées", exp3: "Je retouche, tu reçois" };
+  const HOME_LABELS = { hero: "Photo d'ouverture", exp1: "Le shooting", exp2: "Tu choisis tes préférées", exp3: "Je retouche, tu reçois" };
+  const HOME_SUB = { hero: "Grande photo avec « ROXANE », en haut de l'accueil", exp1: "L'expérience · étape 1", exp2: "L'expérience · étape 2", exp3: "L'expérience · étape 3" };
   function renderHome() {
     $("#pfHome").hidden = !pf.initialized;
-    $("#pfHomeSlots").innerHTML = Object.keys(HOME_LABELS).map((slot, i) => {
+    $("#pfHomeSlots").innerHTML = Object.keys(HOME_LABELS).map((slot) => {
       const h = pf.home?.[slot];
-      const autoList = pf.series.portrait || [], auto = autoList.length ? autoList[[1, 4, 0][i] % autoList.length] : null;
+      const autoList = pf.series.portrait || [], i = { exp1: 1, exp2: 4, exp3: 0 }[slot];
+      const auto = slot === "hero" ? { url: (window.SITE && SITE.hero && SITE.hero.image) || "" } : autoList.length ? autoList[i % autoList.length] : null;
       const url = h ? h.url : auto?.url;
-      return `<button type="button" class="adm-home__slot" data-slot="${slot}">
-        <span class="adm-home__img">${url ? `<img src="${esc(url)}" alt="" />` : ""}${h ? "" : "<em>Auto</em>"}</span>
-        <span class="adm-home__lbl"><small>Étape ${i + 1}</small>${esc(HOME_LABELS[slot])}</span>
+      return `<button type="button" class="adm-home__slot${slot === "hero" ? " adm-home__slot--hero" : ""}" data-slot="${slot}">
+        <span class="adm-home__img">${url ? `<img src="${esc(url)}" alt="" />` : ""}${h ? "" : "<em>D'origine</em>"}</span>
+        <span class="adm-home__lbl"><small>${esc(HOME_SUB[slot])}</small>${esc(HOME_LABELS[slot])}</span>
         <span class="adm-home__chg">Changer</span>
       </button>`;
     }).join("");
@@ -275,6 +277,8 @@
     const b = e.target.closest("[data-slot]"); if (!b) return;
     pickSlot = b.dataset.slot;
     $("#pickTitle").textContent = HOME_LABELS[pickSlot];
+    $("#pickMsg").textContent = "";
+    $("#pickHint").textContent = pickSlot === "hero" ? "Choisis de préférence une photo horizontale, en bonne qualité : elle remplit tout l'écran." : "";
     const ids = catIds().filter((id) => (pf.series[id] || []).length);
     $("#pickList").innerHTML = ids.map((id) => `
       <h3 class="adm-h3">${esc(catLabel(id))}</h3>
@@ -289,6 +293,15 @@
   }
   $("#pickList").addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (b) setHome(b.dataset.key); });
   $("#pickAuto").addEventListener("click", () => setHome(null));
+  $("#pickFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    $("#pickMsg").textContent = "Envoi de la photo…";
+    try {
+      const { key, put: url } = await api("pf-home-sign");
+      await put(url, await resized(f, pickSlot === "hero" ? 2800 : 2000, 0.88), "image/jpeg");
+      await setHome(key);
+    } catch (err) { $("#pickMsg").textContent = err.message; }
+  });
   $("#pickClose").addEventListener("click", () => { $("#picker").hidden = true; });
 
   function renderPortfolio() {

@@ -14,7 +14,7 @@ const cleanTags = (v) => (Array.isArray(v) ? v : String(v ?? "").split(","))
   .map((t) => clean(t, 24)).filter(Boolean).slice(0, 3);
 const err = (msg, status = 400) => Object.assign(new Error(msg), { status });
 
-const HOME_SLOTS = ["exp1", "exp2", "exp3"];
+const HOME_SLOTS = ["hero", "exp1", "exp2", "exp3"];
 const pfView = (pf) => ({
   initialized: !!pf.initialized,
   categories: Array.isArray(pf.categories) ? pf.categories : null,
@@ -78,12 +78,21 @@ export async function handleSite(b) {
       return json(pfView(pf));
     }
 
+    case "pf-home-sign": { // dépôt d'une photo envoyée exprès pour l'accueil (hors portfolio)
+      const key = `h/${randId(10)}.jpg`;
+      return json({ key, put: presign({ method: "PUT", key, expires: 3600 }) });
+    }
+
     case "pf-home": { // photo d'une étape de « L'expérience » sur l'accueil (null = automatique)
       if (!HOME_SLOTS.includes(b.slot)) throw err("Emplacement invalide");
       const pf = await readPortfolio();
       const key = b.key ? String(b.key) : null;
-      if (key && !Object.values(pf.series).some((l) => l.some((p) => p.key === key))) throw err("Photo introuvable dans le portfolio");
+      const inPortfolio = (k) => Object.values(pf.series).some((l) => l.some((p) => p.key === k));
+      if (key && !(key.startsWith("h/") || inPortfolio(key))) throw err("Photo introuvable dans le portfolio");
+      const prev = pf.home?.[b.slot];
       pf.home = { ...(pf.home || {}), [b.slot]: key };
+      // photo envoyée exprès pour l'accueil et plus utilisée nulle part : on la supprime
+      if (prev && prev !== key && prev.startsWith("h/") && !Object.values(pf.home).includes(prev)) await r2Request("DELETE", prev);
       await writeJSON(PORTFOLIO_KEY, pf);
       return json(pfView(pf));
     }

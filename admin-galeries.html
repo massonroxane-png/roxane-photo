@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Open+Sans:wght@700&amp;display=swap" />
   <link rel="stylesheet" href="assets/css/style.css?v=admin1" />
-  <link rel="stylesheet" href="assets/css/admin.css?v=8" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=9" />
 </head>
 <body class="adm">
   <header class="adm-top">
@@ -78,8 +78,8 @@
         <p class="adm-note" id="pfHelp" hidden>Glisse des photos dans une série pour les ajouter. ★ = photo de couverture (la carte de la série), ‹ › pour changer l'ordre, × pour retirer. Les changements apparaissent sur le site en moins d'une minute.</p>
         <p class="adm-msg" id="pfMsg" role="status"></p>
         <section class="adm-serie adm-home" id="pfHome" hidden>
-          <h2 class="adm-h2">Photos de l'accueil <small>section « L'expérience »</small></h2>
-          <p class="adm-note">Clique sur une étape pour choisir sa photo parmi celles de ton portfolio.</p>
+          <h2 class="adm-h2">Photos de l'accueil</h2>
+          <p class="adm-note">Clique sur un emplacement pour choisir sa photo dans ton portfolio, ou en envoyer une depuis ton ordinateur.</p>
           <div class="adm-home__slots" id="pfHomeSlots"></div>
         </section>
         <div class="adm-head adm-cats-head" id="pfCatsHead" hidden>
@@ -167,8 +167,13 @@
       <button type="button" class="adm-panel__close" id="pickClose" aria-label="Fermer">×</button>
       <p class="eyebrow">Photo de l'accueil</p>
       <h2 class="adm-h2" id="pickTitle"></h2>
+      <p class="adm-note" id="pickHint"></p>
+      <div class="adm-row" style="margin-bottom:8px">
+        <label class="btn btn--accent btn--sm adm-upbtn">Envoyer une photo depuis mon ordi<input type="file" id="pickFile" accept="image/jpeg,image/png,image/webp" hidden /></label>
+        <button type="button" class="adm-mini" id="pickAuto">Revenir à la photo d'origine</button>
+      </div>
+      <p class="adm-msg" id="pickMsg" role="status"></p>
       <div id="pickList"></div>
-      <div class="adm-row" style="margin-top:20px"><button type="button" class="adm-mini" id="pickAuto">Revenir au choix automatique</button></div>
     </div>
   </div>
 
@@ -181,6 +186,6 @@
   </div>
 
   <script src="assets/js/config.js?v=live1" defer></script>
-  <script src="assets/js/admin-galeries.js?v=8" defer></script>
+  <script src="assets/js/admin-galeries.js?v=9" defer></script>
 </body>
 </html>

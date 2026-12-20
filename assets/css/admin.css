@@ -121,3 +121,7 @@
 .adm-serie__head .adm-h2 { margin: 0; }
 .adm-serie__head .adm-mini { min-height: 34px; padding: 0 12px; }
 .adm-mini[disabled] { opacity: .3; cursor: default; }
+.adm-home__slots { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 860px; }
+.adm-home__slot--hero { grid-column: 1 / -1; }
+.adm-home__slot--hero .adm-home__img { aspect-ratio: 16 / 7; }
+.adm-upbtn { cursor: pointer; }

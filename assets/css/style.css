@@ -827,3 +827,13 @@ body[data-page="apropos"] .star-zone .btn--accent:hover, body[data-page="apropos
 .ec-review__msg { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--accent); }
 .ec-review__thanks { margin: 0; font-family: var(--sub); font-weight: 700; font-size: 18px; }
 .cursor { display: none !important; }
+
+/* Carrousel des séries sur téléphone : moins haut, photo courante centrée avec son nom */
+@media (max-width: 600px) {
+  .ring-stage { height: min(calc(100svh - var(--nav-h)), 142vw); min-height: 0; }
+  .ring { inset: 0 0 13%; }
+}
+@media (hover: none), (pointer: coarse) {
+  .rcard.is-current .rcard__lab { visibility: visible; opacity: 1; transition: opacity .3s ease-out; }
+  .ring.is-dragging .rcard__lab { opacity: 0; }
+}
