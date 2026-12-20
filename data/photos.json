@@ -10,7 +10,10 @@
     "photos/duo/03-adele-hugo.jpg",
     "photos/duo/04-adele-hugo.jpg"
   ],
-  "famille": [],
+  "famille": [
+    "photos/famille/cover.jpg",
+    "photos/famille/01.jpg"
+  ],
   "paysage": [
     "photos/paysage/cover.jpg",
     "photos/paysage/02-coucher-nil.jpg",
