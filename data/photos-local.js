@@ -4,12 +4,21 @@ window.PHOTOS_INLINE = {
     "photos/argentique/01.jpg"
   ],
   "duo": [
-    "photos/duo/cover.jpg"
+    "photos/duo/cover.jpg",
+    "photos/duo/01-adele-hugo.jpg",
+    "photos/duo/02-adele-hugo.jpg",
+    "photos/duo/03-adele-hugo.jpg",
+    "photos/duo/04-adele-hugo.jpg"
   ],
   "famille": [],
   "paysage": [
     "photos/paysage/cover.jpg",
-    "photos/paysage/01.jpg"
+    "photos/paysage/02-coucher-nil.jpg",
+    "photos/paysage/03-karnak-colonnes.jpg",
+    "photos/paysage/04-karnak-allee.jpg",
+    "photos/paysage/05-randonnee.jpg",
+    "photos/paysage/06-au-fil-de-leau.jpg",
+    "photos/paysage/07.jpg"
   ],
   "portrait": [
     "photos/portrait/cover.jpg",
@@ -22,7 +31,7 @@ window.PHOTOS_INLINE = {
   ],
   "_home": {
     "duplicates": [
-      "photos/paysage/01.jpg"
+      "photos/paysage/07.jpg"
     ]
   }
 };
