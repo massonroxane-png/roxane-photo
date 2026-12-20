@@ -521,10 +521,6 @@
 
   // 7e. Contact (Netlify Forms en AJAX)
   function initContact() {
-    $("#phoneText").textContent = SITE.phone;
-    $("#phoneLink").href = `tel:+33${SITE.phone.replace(/\s/g, "").replace(/^0/, "")}`;
-    $("#mailText").textContent = SITE.email;
-    $("#mailLink").href = `mailto:${SITE.email}`;
     $("#seanceSelect").innerHTML = `<option value="" disabled selected>Choisir…</option>` + SITE.series.map((s) => `<option>${esc(s.label)}</option>`).join("") + `<option>Autre</option>`;
     const form = $("#contactForm"), status = $("#formStatus");
     form.addEventListener("submit", async (e) => {

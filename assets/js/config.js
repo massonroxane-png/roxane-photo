@@ -7,10 +7,8 @@ window.SITE = {
   name: "Roxane Masson",
   city: "Lyon",
 
-  // Coordonnées (reprises de son Playbook — mets l'email réel)
+  // Seul contact affiché sur le site (les demandes du formulaire arrivent par e-mail via Netlify)
   instagram: "roxane._m",
-  phone: "06 50 63 79 75",
-  email: "contact@exemple.fr", // TODO : son vrai email
 
   // Espace client (espace-client.html).
   // demo: "auto"  → vraies galeries sur Netlify ; galeries d'exemple (code « demo ») seulement
