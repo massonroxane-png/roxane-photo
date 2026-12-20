@@ -307,7 +307,7 @@
 
   function renderPortfolio() {
     renderHome();
-    $("#pfInit").hidden = pf.initialized; $("#pfHelp").hidden = !pf.initialized;
+    $("#pfInit").hidden = pf.initialized; $("#pfHelp").hidden = !pf.initialized; $("#pfReplaceRow").hidden = !pf.initialized;
     $("#pfCatsHead").hidden = $("#pfCatsNote").hidden = !pf.initialized;
     const ids = catIds(), n = cats().length;
     $("#pfSeries").innerHTML = !pf.initialized ? "" : ids.map((id) => {
@@ -428,8 +428,16 @@
     pfBusy = false; renderPortfolio(); return ok;
   }
 
-  $("#pfImport").addEventListener("click", async () => {
-    const m = $("#pfInitMsg"); m.textContent = "Lecture des photos du site…";
+  $("#pfImport").addEventListener("click", () => importFromSite($("#pfInitMsg")));
+  $("#pfReplace").addEventListener("click", async () => {
+    if (pfBusy) return;
+    if (!await confirmBox("Remplacer le portfolio de l'admin par les photos rangées dans les fichiers du site ? Les photos actuelles de l'admin seront effacées.")) return;
+    const m = $("#pfMsg");
+    try { m.textContent = "Effacement de l'ancienne version…"; pf = await api("pf-reset"); renderPortfolio(); await importFromSite(m); }
+    catch (err) { m.textContent = err.message; }
+  });
+  async function importFromSite(m) {
+    m.textContent = "Lecture des photos du site…";
     try {
       const manifest = await (await fetch("data/photos.json", { cache: "no-cache" })).json();
       const ids = Object.keys(manifest).filter((k) => Array.isArray(manifest[k]));
@@ -445,9 +453,10 @@
         if (blobs.length) await pfUpload(id, blobs, { quiet: true });
       }
       pf = await api("pf-init"); m.textContent = ""; renderPortfolio();
+      if (m.id === "pfMsg") m.textContent = "";
       $("#pfMsg").textContent = `Import terminé (${total} photos). Ton portfolio se gère maintenant ici.`;
     } catch (err) { m.textContent = "Import impossible : " + err.message; }
-  });
+  }
   $("#pfEmpty").addEventListener("click", async () => {
     if (!await confirmBox("Commencer avec un portfolio vide ? Le site n'affichera plus que les photos que tu ajouteras ici.")) return;
     try { pf = await api("pf-init"); renderPortfolio(); } catch (err) { $("#pfInitMsg").textContent = err.message; }

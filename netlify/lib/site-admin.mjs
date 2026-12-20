@@ -127,6 +127,15 @@ export async function handleSite(b) {
       return json(pfView(pf));
     }
 
+    case "pf-reset": { // efface le portfolio de l'admin (photos p/ comprises) pour le réimporter depuis le site
+      const pf = await readPortfolio();
+      await deletePrefix("p/");
+      pf.series = {}; pf.initialized = false;
+      for (const k of Object.keys(pf.home || {})) if (pf.home[k] && pf.home[k].startsWith("p/")) pf.home[k] = null;
+      await writeJSON(PORTFOLIO_KEY, pf);
+      return json(pfView(pf));
+    }
+
     case "pf-init": { // passe le site sur le portfolio géré depuis l'admin
       const pf = await readPortfolio();
       pf.initialized = true;
