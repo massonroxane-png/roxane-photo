@@ -26,7 +26,7 @@
      data/photos.json est généré au déploiement (scripts/build-photos.mjs). */
   const PHOTOS = {}, RAW = {}; // RAW = vrai nombre de photos par série (sans les photos de démo)
   const homeDuplicates = new Set();
-  let REVIEWS = [];
+  let REVIEWS = [], HOME = {};
   async function loadLive() {
     if (location.protocol === "file:") return null;
     try {
@@ -57,6 +57,7 @@
     } catch (_) { /* ouvert sans serveur */ }
     // Avis : ceux publiés depuis l'admin ; sans serveur (aperçu), les exemples de config.js
     REVIEWS = live ? live.reviews || [] : (SITE.reviewsPreview || []);
+    HOME = (live && live.home) || {}; // photos de l'accueil choisies dans l'admin
 
     (manifest._home?.duplicates || []).forEach(path => homeDuplicates.add(path));
     const pool = Object.values(manifest).filter(Array.isArray).flat();
@@ -419,7 +420,7 @@
       const [cat, idx] = img.dataset.photo.split(":");
       const list = PHOTOS[cat] || [];
       const p = list[+idx % (list.length || 1)];
-      img.src = p ? p.src : EMPTY;
+      img.src = HOME[img.dataset.home] || (p ? p.src : EMPTY);
     });
     const steps = $$(".proc__step"), imgs = $$(".proc__img");
     if (!steps.length) return;

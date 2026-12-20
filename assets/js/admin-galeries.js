@@ -253,7 +253,43 @@
     try { pf = await api("pf-list"); $("#pfMsg").textContent = ""; renderPortfolio(); }
     catch (e) { $("#pfMsg").textContent = e.message; }
   }
+  const HOME_LABELS = { exp1: "Le shooting", exp2: "Tu choisis tes préférées", exp3: "Je retouche, tu reçois" };
+  function renderHome() {
+    $("#pfHome").hidden = !pf.initialized;
+    $("#pfHomeSlots").innerHTML = Object.keys(HOME_LABELS).map((slot, i) => {
+      const h = pf.home?.[slot];
+      const autoList = pf.series.portrait || [], auto = autoList.length ? autoList[[1, 4, 0][i] % autoList.length] : null;
+      const url = h ? h.url : auto?.url;
+      return `<button type="button" class="adm-home__slot" data-slot="${slot}">
+        <span class="adm-home__img">${url ? `<img src="${esc(url)}" alt="" />` : ""}${h ? "" : "<em>Auto</em>"}</span>
+        <span class="adm-home__lbl"><small>Étape ${i + 1}</small>${esc(HOME_LABELS[slot])}</span>
+        <span class="adm-home__chg">Changer</span>
+      </button>`;
+    }).join("");
+  }
+  let pickSlot = null;
+  $("#pfHomeSlots").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-slot]"); if (!b) return;
+    pickSlot = b.dataset.slot;
+    $("#pickTitle").textContent = HOME_LABELS[pickSlot];
+    const ids = [...new Set([...SERIES.map((s) => s.id), ...Object.keys(pf.series)])].filter((id) => (pf.series[id] || []).length);
+    $("#pickList").innerHTML = ids.map((id) => `
+      <h3 class="adm-h3">${esc(SERIES.find((s) => s.id === id)?.label || id)}</h3>
+      <div class="adm-thumbs">${pf.series[id].map((p) => `
+        <button type="button" class="adm-pick${pf.home?.[pickSlot]?.key === p.key ? " is-on" : ""}" data-key="${esc(p.key)}"><img src="${esc(p.url)}" alt="" loading="lazy" /></button>`).join("")}</div>`).join("")
+      || "<p class='adm-note'>Ajoute d'abord des photos dans ton portfolio.</p>";
+    $("#picker").hidden = false;
+  });
+  async function setHome(key) {
+    try { pf = await api("pf-home", { slot: pickSlot, key }); $("#picker").hidden = true; renderPortfolio(); $("#pfMsg").textContent = "Photo de l'accueil changée. Visible sur le site d'ici une minute."; }
+    catch (err) { $("#pfMsg").textContent = err.message; $("#picker").hidden = true; }
+  }
+  $("#pickList").addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (b) setHome(b.dataset.key); });
+  $("#pickAuto").addEventListener("click", () => setHome(null));
+  $("#pickClose").addEventListener("click", () => { $("#picker").hidden = true; });
+
   function renderPortfolio() {
+    renderHome();
     $("#pfInit").hidden = pf.initialized; $("#pfHelp").hidden = !pf.initialized;
     const ids = [...new Set([...SERIES.map((s) => s.id), ...Object.keys(pf.series)])];
     $("#pfSeries").innerHTML = !pf.initialized ? "" : ids.map((id) => {

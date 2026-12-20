@@ -24,6 +24,7 @@ export default async (req) => {
       portfolio: pf.initialized
         ? Object.fromEntries(Object.entries(pf.series).map(([s, list]) => [s, list.map((p) => stableUrl(p.key))]))
         : null,
+      home: Object.fromEntries(Object.entries(pf.home || {}).filter(([, k]) => k).map(([slot, k]) => [slot, stableUrl(k)])),
       reviews: rv.reviews.filter((r) => r.status === "published").map((r) => reviewView(r)),
     });
   } catch (e) {

@@ -14,8 +14,10 @@ const cleanTags = (v) => (Array.isArray(v) ? v : String(v ?? "").split(","))
   .map((t) => clean(t, 24)).filter(Boolean).slice(0, 3);
 const err = (msg, status = 400) => Object.assign(new Error(msg), { status });
 
+const HOME_SLOTS = ["exp1", "exp2", "exp3"];
 const pfView = (pf) => ({
   initialized: !!pf.initialized,
+  home: Object.fromEntries(HOME_SLOTS.map((s) => [s, pf.home?.[s] ? { key: pf.home[s], url: presign({ key: pf.home[s], expires: 3600 }) } : null])),
   series: Object.fromEntries(Object.entries(pf.series).map(([s, list]) => [s, list.map((p) => ({ key: p.key, url: presign({ key: p.key, expires: 3600 }) }))])),
 });
 export const reviewView = (r, admin = false) => ({
@@ -70,6 +72,17 @@ export async function handleSite(b) {
       if (!key.startsWith(`p/${b.serie}/`)) throw err("Photo invalide");
       await r2Request("DELETE", key);
       pf.series[b.serie] = (pf.series[b.serie] || []).filter((p) => p.key !== key);
+      for (const s of Object.keys(pf.home || {})) if (pf.home[s] === key) pf.home[s] = null;
+      await writeJSON(PORTFOLIO_KEY, pf);
+      return json(pfView(pf));
+    }
+
+    case "pf-home": { // photo d'une étape de « L'expérience » sur l'accueil (null = automatique)
+      if (!HOME_SLOTS.includes(b.slot)) throw err("Emplacement invalide");
+      const pf = await readPortfolio();
+      const key = b.key ? String(b.key) : null;
+      if (key && !Object.values(pf.series).some((l) => l.some((p) => p.key === key))) throw err("Photo introuvable dans le portfolio");
+      pf.home = { ...(pf.home || {}), [b.slot]: key };
       await writeJSON(PORTFOLIO_KEY, pf);
       return json(pfView(pf));
     }
