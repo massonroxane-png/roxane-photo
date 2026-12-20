@@ -801,3 +801,4 @@ body[data-page="apropos"] .star-zone .btn--accent:hover, body[data-page="apropos
   .tm-card__tags { margin-top: 10px; align-self: start; }
   .tm-card__quote { margin-top: 18px; font-size: 16px; }
 }
+#ecAll[hidden] { display: none !important; }

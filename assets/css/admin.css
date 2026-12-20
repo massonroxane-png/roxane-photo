@@ -64,3 +64,8 @@
 .adm-confirm p { margin: 0 0 20px; font-family: var(--sub); font-weight: 700; }
 .adm .btn--accent { color: var(--accent) !important; }
 .adm .btn--accent:hover { color: #fff !important; }
+
+/* Case à cocher « Tout télécharger » */
+.adm-check { display:flex; gap:12px; align-items:flex-start; margin:18px 0 6px; cursor:pointer; font-size:14px; line-height:1.4; }
+.adm-check input { width:18px; height:18px; margin-top:2px; accent-color: var(--accent, #D7261E); flex:none; }
+.adm-check small { display:block; opacity:.6; font-size:12.5px; margin-top:3px; }

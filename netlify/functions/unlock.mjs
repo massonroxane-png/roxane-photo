@@ -38,7 +38,7 @@ export default async (req, context) => {
     tries.delete(ip);
     const TTL = 2 * 3600;
     return json({
-      title: g.title, expires: g.expires || null,
+      title: g.title, expires: g.expires || null, allowAll: g.allowAll !== false,
       photos: g.photos.map((p) => ({
         name: p.name,
         preview: presign({ key: previewKey(g.id, p.name), expires: TTL }),

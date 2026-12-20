@@ -45,7 +45,7 @@
         await new Promise((res) => setTimeout(res, 350));
         const g = DEMO_GALLERIES.find((x) => x.id === id);
         if (!g || code.trim().toLowerCase() !== "demo") return { error: 401 };
-        return { title: g.title, expires: g.expires, photos: g.photos };
+        return { title: g.title, expires: g.expires, allowAll: g.allowAll !== false, photos: g.photos };
       }
       const r = await fetch("/api/unlock", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, code }) });
       if (!r.ok) return { error: r.status };
@@ -123,6 +123,7 @@
     const n = data.photos.length;
     $("#ecInfo").textContent = `${n} photo${n > 1 ? "s" : ""} en pleine qualité` + (data.expires ? ` · disponible jusqu'au ${fmtDate(data.expires)}` : "");
     $("#ecProgress").textContent = "";
+    $("#ecAll").hidden = data.allowAll === false;
     photosEl.innerHTML = data.photos.map((p, i) => `
       <figure class="ec-photo">
         <button type="button" class="ec-photo__open" data-i="${i}" data-cursor="Voir"><img src="${esc(p.preview)}" alt="Photo ${i + 1}" loading="lazy" /></button>

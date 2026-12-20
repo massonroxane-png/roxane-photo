@@ -94,7 +94,7 @@
     const code = $("#cCode").value.trim();
     $("#cMsg").textContent = "Création…";
     try {
-      const g = await api("create", { title: $("#cTitle").value, code, expires: $("#cExp").value });
+      const g = await api("create", { title: $("#cTitle").value, code, expires: $("#cExp").value, allowAll: $("#cAll").checked });
       cForm.hidden = true; await refresh(); openPanel(g.id, code);
     } catch (err) { $("#cMsg").textContent = err.message; }
   });
@@ -110,7 +110,7 @@
       pc.innerHTML = `Code à envoyer à ton client : <strong>${esc(newCode)}</strong> <button type="button" class="adm-mini" id="copyCode">Copier</button>`;
       $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText(newCode); $("#copyCode").textContent = "Copié"; } catch (_) { $("#copyCode").textContent = "Sélectionne le code"; } };
     } else pc.hidden = true;
-    $("#eTitle").value = cur.title; $("#eExp").value = cur.expires || ""; $("#eCode").value = ""; $("#eMsg").textContent = "";
+    $("#eTitle").value = cur.title; $("#eExp").value = cur.expires || ""; $("#eAll").checked = cur.allowAll !== false; $("#eCode").value = ""; $("#eMsg").textContent = "";
     $("#upMsg").textContent = ""; $("#prog").hidden = true;
     $("#panel").hidden = false;
     loadThumbs();
@@ -140,7 +140,7 @@
 
   $("#editForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const data = { id: cur.id, title: $("#eTitle").value, expires: $("#eExp").value };
+    const data = { id: cur.id, title: $("#eTitle").value, expires: $("#eExp").value, allowAll: $("#eAll").checked };
     const code = $("#eCode").value.trim(); if (code) data.code = code;
     try {
       cur = { ...cur, ...(await api("update", data)) };
