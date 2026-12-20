@@ -26,7 +26,7 @@
      data/photos.json est généré au déploiement (scripts/build-photos.mjs). */
   const PHOTOS = {}, RAW = {}; // RAW = vrai nombre de photos par série (sans les photos de démo)
   const homeDuplicates = new Set();
-  let REVIEWS = [], HOME = {};
+  let REVIEWS = [], HOME = {}, SERVER = false;
   async function loadLive() {
     if (location.protocol === "file:") return null;
     try {
@@ -34,6 +34,7 @@
       const res = await fetch("/api/site", { signal: ctrl.signal }); clearTimeout(t);
       if (!res.ok || !(res.headers.get("content-type") || "").includes("json")) return null;
       const data = await res.json();
+      SERVER = true; // le vrai site (pas l'aperçu) : jamais d'avis d'exemple
       if (!data || data.error) return null;
       // une ancienne réponse en cache peut encore pointer vers Backblaze : on passe par /img
       const fix = (u) => (typeof u === "string" ? u.replace(/^https:\/\/s3\.[^/]+\.backblazeb2\.com\/[^/]+\/((?:p|h|r)\/[^?]+)\?.*$/, "/img/$1") : u);
@@ -64,7 +65,7 @@
       if (res.ok) manifest = await res.json();
     } catch (_) { /* ouvert sans serveur */ }
     // Avis : ceux publiés depuis l'admin ; sans serveur (aperçu), les exemples de config.js
-    REVIEWS = live ? live.reviews || [] : (SITE.reviewsPreview || []);
+    REVIEWS = live ? live.reviews || [] : SERVER ? [] : (SITE.reviewsPreview || []);
     HOME = (live && live.home) || {}; // photos de l'accueil choisies dans l'admin
 
     (manifest._home?.duplicates || []).forEach(path => homeDuplicates.add(path));
